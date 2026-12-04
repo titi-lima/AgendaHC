@@ -79,7 +79,7 @@ async def obter_fila(
     ctx = await fila.carregar_contexto(db, hoje)
     resultado = fila.ranquear_fila(
         itens, ctx["status_atual"], ctx["prioritarios"], ctx["regras"], ctx["combinacoes"], hoje,
-        unidade=unidade, exame=exame, aba=aba,
+        unidade=unidade, exame=exame, aba=aba, municipios=await fila.carregar_municipios(db),
     )
     grupos = resultado["grupos"]
     if busca:
@@ -132,16 +132,22 @@ async def obter_paciente(
         })
     prontuario = itens[0]["prontuario"]
     ativos = [i for i in todos if i["status"] not in fila.STATUS_QUE_SAEM_DA_FILA]
+    municipio = itens[0].get("municipio", "")
+    telefone_ok = fila.telefone_valido(itens[0].get("telefone"))
+    ausentes = ["data de retorno"] + ([] if municipio else ["município"]) + ([] if telefone_ok else ["telefone"])
     return {
         "chave": chave,
         "prontuario": prontuario,
         "nome": itens[0]["nome"],
+        "municipio": municipio,
+        "antecedencia_dias": fila.antecedencia_do_municipio(municipio, await fila.carregar_municipios(db)),
+        "telefone": itens[0].get("telefone") if telefone_ok else None,
         "itens": todos,
         "prioridades": [p for p in ctx["prioritarios"] if prontuario and p["prontuario"] == prontuario],
         "alertas": fila.alertas_do_paciente(ativos, ctx["combinacoes"]),
         "historico": await fila.historico_do_paciente(db, prontuario or chave),
         "prazo_resposta_horas": fila.PRAZO_RESPOSTA_HORAS,
-        "dados_ausentes": ["data de retorno", "município", "telefone"],
+        "dados_ausentes": ausentes,
     }
 
 

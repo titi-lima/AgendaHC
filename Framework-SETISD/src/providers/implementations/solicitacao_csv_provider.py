@@ -25,6 +25,8 @@ def normalizar_item(row: Dict[str, Any]) -> Dict[str, Any]:
         "codigo_exame": str(row.get("codigo_exame") or "").strip(),
         "nome_exame": str(row.get("nome_exame") or "").strip(),
         "solicitante": str(row.get("nome_funcionario") or "").strip(),
+        "municipio": str(row.get("cidade") or "").strip(),
+        "telefone": str(row.get("telefone") or "").strip(),
     }
 
 

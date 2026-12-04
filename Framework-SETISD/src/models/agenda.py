@@ -74,6 +74,17 @@ class VagasExame(Base):
     atualizado_em = Column(DateTime, default=_agora, onupdate=_agora, nullable=False)
 
 
+class MunicipioAntecedencia(Base):
+    __tablename__ = "municipios_antecedencia"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    municipio = Column(String, nullable=False, unique=True, index=True)
+    antecedencia_dias = Column(Integer, nullable=False)
+    exemplo = Column(Boolean, default=False, nullable=False)
+    atualizado_por = Column(String, nullable=False)
+    atualizado_em = Column(DateTime, default=_agora, onupdate=_agora, nullable=False)
+
+
 class PreparoExame(Base):
     __tablename__ = "preparos_exame"
 

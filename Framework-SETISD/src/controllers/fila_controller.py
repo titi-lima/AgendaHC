@@ -1,3 +1,5 @@
+import re
+import unicodedata
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from statistics import median
@@ -8,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.agenda import (
     CombinacaoExames,
+    MunicipioAntecedencia,
     PacientePrioritario,
     PreparoExame,
     RegraPrioridade,
@@ -15,7 +18,9 @@ from ..models.agenda import (
     VagasExame,
 )
 
-CRITERIOS_VALIDOS = ("LISTA_PRIORIDADE", "ESPERA_LIMITE", "ORDEM_CHEGADA")
+CRITERIOS_VALIDOS = ("LISTA_PRIORIDADE", "ESPERA_LIMITE", "ANTECEDENCIA_MUNICIPIO", "ORDEM_CHEGADA")
+ANTECEDENCIA_PADRAO_DIAS = 3
+MUNICIPIO_DISTANTE_DIAS = 3
 CRITERIOS_PADRAO = ["LISTA_PRIORIDADE", "ESPERA_LIMITE", "ORDEM_CHEGADA"]
 STATUS_VALIDOS = ("EM_CONTATO", "SEM_CONTATO", "AGENDADO", "CANCELADO", "PENDENTE")
 STATUS_QUE_SAEM_DA_FILA = ("AGENDADO", "CANCELADO")
@@ -93,7 +98,24 @@ def prioridade_do_paciente(
     return None
 
 
-def _chave_ordenacao(item, regra, prioritario) -> Tuple[tuple, Dict[str, Any]]:
+def chave_municipio(nome: Optional[str]) -> str:
+    sem_acento = unicodedata.normalize("NFD", nome or "").encode("ascii", "ignore").decode()
+    return re.sub(r"\s+", " ", sem_acento).strip().lower()
+
+
+def antecedencia_do_municipio(municipio: Optional[str], tabela: Optional[Dict[str, Dict[str, Any]]]) -> Optional[int]:
+    if not municipio:
+        return None
+    registro = (tabela or {}).get(chave_municipio(municipio))
+    return registro["antecedencia_dias"] if registro else ANTECEDENCIA_PADRAO_DIAS
+
+
+def telefone_valido(telefone: Optional[str]) -> bool:
+    digitos = re.sub(r"\D", "", telefone or "")
+    return len(digitos) in (10, 11) and len(set(digitos[3:])) > 2
+
+
+def _chave_ordenacao(item, regra, prioritario, antecedencia: Optional[int] = None) -> Tuple[tuple, Dict[str, Any]]:
     valores = []
     motivo = None
     for criterio in list(regra["criterios"]) + ["ORDEM_CHEGADA"]:
@@ -114,6 +136,15 @@ def _chave_ordenacao(item, regra, prioritario) -> Tuple[tuple, Dict[str, Any]]:
                     "tipo": "ESPERA",
                     "rotulo": f"Espera > {regra['espera_limite_dias']} dias",
                     "detalhe": f"Aguarda há {item['espera_dias']} dias",
+                }
+        elif criterio == "ANTECEDENCIA_MUNICIPIO":
+            atende = antecedencia is not None and antecedencia >= MUNICIPIO_DISTANTE_DIAS
+            valores.append(0 if atende else 1)
+            if atende and motivo is None:
+                motivo = {
+                    "tipo": "MUNICIPIO",
+                    "rotulo": f"Mora em {item.get('municipio')}",
+                    "detalhe": f"{item.get('municipio')} pede {antecedencia} dias de antecedência",
                 }
         elif criterio == "ORDEM_CHEGADA":
             valores.append(item["data_solicitacao"])
@@ -241,6 +272,7 @@ def ranquear_fila(
     exame: Optional[str] = None,
     aba: Optional[str] = None,
     agora: Optional[datetime] = None,
+    municipios: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     agora = agora or agora_utc()
     regra = regra_da_unidade(regras, unidade, exame)
@@ -272,7 +304,9 @@ def ranquear_fila(
             continue
         prontuario = lista[0]["prontuario"]
         prioritario = prioridade_do_paciente(prontuario, unidade, prioritarios) if prontuario else None
-        avaliados = [(*_chave_ordenacao(i, regra, prioritario), i) for i in no_escopo]
+        municipio = lista[0].get("municipio", "")
+        antecedencia = antecedencia_do_municipio(municipio, municipios)
+        avaliados = [(*_chave_ordenacao(i, regra, prioritario, antecedencia), i) for i in no_escopo]
         avaliados.sort(key=lambda t: t[0])
         melhor_chave, motivo, _ = avaliados[0]
         ordenados = [t[2] for t in avaliados] + sorted(
@@ -284,6 +318,8 @@ def ranquear_fila(
             "prontuario": prontuario,
             "nome": lista[0]["nome"],
             "sem_prontuario": not prontuario,
+            "municipio": municipio,
+            "antecedencia_dias": antecedencia,
             "motivo": motivo,
             "prioridade": prioritario,
             "espera_dias": max(i["espera_dias"] for i in no_escopo),
@@ -315,6 +351,8 @@ def ranquear_fila(
             "prontuario": ultimo["prontuario"],
             "nome": ultimo["nome"],
             "sem_prontuario": not ultimo["prontuario"],
+            "municipio": ultimo.get("municipio", ""),
+            "antecedencia_dias": antecedencia_do_municipio(ultimo.get("municipio", ""), municipios),
             "motivo": {"tipo": "FINAL", "rotulo": "Finalizado hoje", "detalhe": "Resultado registrado hoje"},
             "prioridade": None,
             "espera_dias": max(i["espera_dias"] for i in hoje_no_escopo),
@@ -387,11 +425,32 @@ def _resumo_grupo(pacientes: set, esperas: List[int]) -> Dict[str, Any]:
     }
 
 
+def _no_periodo(item: Dict[str, Any], de: Optional[date], ate: Optional[date]) -> bool:
+    try:
+        dia = datetime.fromisoformat(item["data_solicitacao"]).date()
+    except ValueError:
+        return True
+    return (de is None or dia >= de) and (ate is None or dia <= ate)
+
+
+def _dias_ate_data_marcada(item: Dict[str, Any], st: Dict[str, Any]) -> Optional[int]:
+    if not st.get("data_agendada"):
+        return None
+    try:
+        return max((date.fromisoformat(st["data_agendada"]) - datetime.fromisoformat(item["data_solicitacao"]).date()).days, 0)
+    except ValueError:
+        return None
+
+
 def montar_painel(
-    itens, status_atual, regras, hoje: date, prioritarios: Iterable[Dict[str, Any]] = (), agora: Optional[datetime] = None
+    itens, status_atual, regras, hoje: date, prioritarios: Iterable[Dict[str, Any]] = (), agora: Optional[datetime] = None,
+    de: Optional[date] = None, ate: Optional[date] = None,
 ) -> Dict[str, Any]:
     agora = agora or agora_utc()
     prioritarios = list(prioritarios)
+    itens = [i for i in itens if _no_periodo(i, de, ate)]
+    contagem_status: Counter = Counter()
+    ate_marcacao_total: List[int] = []
     por_unidade: Dict[str, Dict[str, Any]] = {}
     lista = {"pacientes": set(), "esperas": []}
     demais = {"pacientes": set(), "esperas": []}
@@ -399,11 +458,21 @@ def montar_painel(
     for item in agrupar_repetidos(itens):
         u = por_unidade.setdefault(item["unidade"], {
             "unidade": item["unidade"], "pendentes": 0, "esperas": [], "faixas": [0, 0, 0, 0], "tratados": 0,
-            "exames": defaultdict(int),
+            "agendados": 0, "cancelados": 0, "ate_marcacao": [], "exames": defaultdict(int),
         })
         st = status_atual.get(chave_item(item))
+        if st and st["status"] != "PENDENTE":
+            contagem_status[st["status"]] += 1
         if st and st["status"] in STATUS_QUE_SAEM_DA_FILA:
             u["tratados"] += 1
+            if st["status"] == "AGENDADO":
+                u["agendados"] += 1
+                dias = _dias_ate_data_marcada(item, st)
+                if dias is not None:
+                    u["ate_marcacao"].append(dias)
+                    ate_marcacao_total.append(dias)
+            else:
+                u["cancelados"] += 1
             continue
         espera = dias_de_espera(item["data_solicitacao"], hoje)
         u["pendentes"] += 1
@@ -426,6 +495,8 @@ def montar_painel(
     for u in sorted(por_unidade.values(), key=lambda u: -u["pendentes"]):
         esperas = u.pop("esperas")
         exames = u.pop("exames")
+        ate_marcacao = u.pop("ate_marcacao")
+        u["dias_ate_data_marcada"] = int(median(ate_marcacao)) if ate_marcacao else None
         u["espera_mediana"] = int(median(esperas)) if esperas else 0
         u["espera_maxima"] = max(esperas) if esperas else 0
         u["limite"] = regra_da_unidade(regras, u["unidade"])["espera_limite_dias"]
@@ -440,6 +511,10 @@ def montar_painel(
         "totais": {
             "pendentes": sum(u["pendentes"] for u in unidades),
             "tratados": sum(u["tratados"] for u in unidades),
+            "agendados": sum(u["agendados"] for u in unidades),
+            "cancelados": sum(u["cancelados"] for u in unidades),
+            "dias_ate_data_marcada": int(median(ate_marcacao_total)) if ate_marcacao_total else None,
+            "agendados_com_data": len(ate_marcacao_total),
             "acima_limite": sum(u["acima_limite"] for u in unidades),
             "faixas": [sum(u["faixas"][i] for u in unidades) for i in range(4)],
         },
@@ -448,7 +523,8 @@ def montar_painel(
             "demais": _resumo_grupo(demais["pacientes"], demais["esperas"]),
         },
         "contato": contato,
-        "status": dict(Counter(s["status"] for s in status_atual.values() if s["status"] != "PENDENTE")),
+        "status": dict(contagem_status),
+        "periodo": {"de": de.isoformat() if de else None, "ate": ate.isoformat() if ate else None},
     }
 
 
@@ -520,6 +596,17 @@ async def carregar_vagas(session: AsyncSession) -> Dict[str, Dict[str, Any]]:
     }
 
 
+async def carregar_municipios(session: AsyncSession) -> Dict[str, Dict[str, Any]]:
+    return {
+        chave_municipio(m.municipio): {
+            "municipio": m.municipio, "antecedencia_dias": m.antecedencia_dias, "exemplo": m.exemplo,
+            "atualizado_por": m.atualizado_por,
+            "atualizado_em": m.atualizado_em.replace(tzinfo=None).isoformat() if m.atualizado_em else None,
+        }
+        for m in (await session.execute(select(MunicipioAntecedencia))).scalars().all()
+    }
+
+
 async def carregar_preparos(session: AsyncSession) -> Dict[str, Dict[str, Any]]:
     return {
         p.codigo_exame: {
@@ -576,6 +663,13 @@ COMBINACOES_EXEMPLO = [
     ("AUDIOMETRIA TONAL LIMIAR (VIA AÉREA/VIA ÓSSEA)", "LOGOAUDIOMETRIA", "AGRUPAR",
      "Bateria audiológica: agendar no mesmo atendimento."),
 ]
+
+MUNICIPIOS_EXEMPLO = {
+    "Recife": 1, "Olinda": 1, "Jaboatão dos Guararapes": 1, "Paulista": 1, "Camaragibe": 1,
+    "São Lourenço da Mata": 1, "Cabo de Santo Agostinho": 2, "Igarassu": 2, "Goiana": 2,
+    "Vitória de Santo Antão": 2, "Carpina": 2, "Gravatá": 2, "Caruaru": 3, "Limoeiro": 3, "Palmares": 3,
+    "Garanhuns": 5, "Arcoverde": 5, "Serra Talhada": 7, "Salgueiro": 7, "Petrolina": 7,
+}
 
 PREPAROS_EXEMPLO = {
     "RXMM1": "Não usar desodorante, talco ou creme nas mamas e axilas no dia do exame. Trazer mamografias anteriores.",
@@ -656,6 +750,12 @@ async def semear_dados_exemplo(
     if (await session.execute(select(func.count()).select_from(CombinacaoExames))).scalar_one() == 0:
         for a, b, tipo, orientacao in COMBINACOES_EXEMPLO:
             session.add(CombinacaoExames(exame_a=a, exame_b=b, tipo=tipo, orientacao=orientacao, exemplo=True))
+
+    if (await session.execute(select(func.count()).select_from(MunicipioAntecedencia))).scalar_one() == 0:
+        for municipio, dias in MUNICIPIOS_EXEMPLO.items():
+            session.add(MunicipioAntecedencia(
+                municipio=municipio, antecedencia_dias=dias, exemplo=True, atualizado_por="sistema",
+            ))
 
     if (await session.execute(select(func.count()).select_from(PreparoExame))).scalar_one() == 0:
         codigos = {i["codigo_exame"] for i in itens}

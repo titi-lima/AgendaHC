@@ -19,6 +19,10 @@
             </template>
             <template v-else-if="paciente">Sem prontuário no extrato</template>
           </p>
+          <p v-if="paciente" class="text-xs text-ink-muted">
+            <template v-if="paciente.municipio">{{ paciente.municipio }}, {{ rotuloAntecedencia(paciente.antecedencia_dias) }}</template>
+            <template v-else>Município sem dado no extrato</template>
+          </p>
         </div>
         <button type="button" @click="emit('fechar')" class="rounded-md p-1 text-ink-muted hover:bg-surface-sunken hover:text-ink" aria-label="Fechar detalhe">
           <XMarkIcon class="h-5 w-5" />
@@ -51,6 +55,24 @@
             {{ a.exames.map(exameCurto).join(' + ') }}<template v-if="a.exemplo"> (regra de exemplo)</template>
           </p>
         </div>
+      </section>
+
+      <section v-if="ativos.length" class="px-5 py-4">
+        <h3 class="text-xs font-bold text-ink-muted">Mensagem para o paciente</h3>
+        <p class="mt-1.5 whitespace-pre-line rounded-md bg-surface-sunken p-2.5 text-xs text-ink ring-1 ring-line text-pretty">{{ mensagemDeContato() }}</p>
+        <button
+          type="button"
+          @click="copiar(mensagemDeContato(), 'msg-contato')"
+          class="mt-2 inline-flex items-center gap-1.5 rounded-md bg-surface px-3 py-1.5 text-sm font-semibold text-ink ring-1 ring-campo hover:bg-surface-sunken"
+        >
+          <component :is="copiado === 'msg-contato' ? CheckIcon : ChatBubbleLeftEllipsisIcon" class="h-4 w-4 text-acao" aria-hidden="true" />
+          {{ copiado === 'msg-contato' ? 'Mensagem copiada' : 'Copiar para o WhatsApp' }}
+        </button>
+        <p class="mt-1.5 text-xs text-ink-muted">
+          <template v-if="paciente.telefone">Telefone no extrato: <span class="tabular font-semibold text-ink">{{ paciente.telefone }}</span></template>
+          <template v-else>O extrato do AGHU traz um telefone genérico. Confira o número no cadastro do paciente no AGHU.</template>
+          Para oferecer uma data, registre "Em contato" no exame. A mensagem passa a levar a data e o horário.
+        </p>
       </section>
 
       <section class="px-5 py-4">
@@ -201,6 +223,13 @@
                   <input v-model="form.hora" type="time" class="tabular mt-1 block w-full rounded-md border border-campo bg-surface px-2.5 py-1.5 text-sm text-ink" />
                 </label>
               </div>
+              <p
+                v-if="(form.status === 'AGENDADO' || form.status === 'EM_CONTATO') && form.data && foraDaAntecedencia(form.data)"
+                class="rounded-md bg-espera-bg px-2.5 py-2 text-xs font-semibold text-espera-ink"
+                role="status"
+              >
+                {{ avisoDeAntecedencia(form.data) }}
+              </p>
               <div v-if="(form.status === 'AGENDADO' || form.status === 'EM_CONTATO') && form.data" class="rounded-md bg-surface-sunken p-2.5 ring-1 ring-line">
                 <p class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs font-bold text-ink">
                   Mensagem para o paciente
@@ -214,8 +243,8 @@
                   </button>
                 </p>
                 <p class="mt-1.5 whitespace-pre-line text-xs text-ink text-pretty">{{ mensagemPara(i, form.status as StatusItem, form.data, form.hora) }}</p>
-                <p v-if="form.status === 'AGENDADO' && i.preparo?.exemplo" class="mt-1.5 text-xs text-ink-muted">
-                  O preparo fica fora da mensagem até a UDI revisar o texto em Regras.
+                <p v-if="form.status === 'AGENDADO' && i.preparo?.exemplo" class="mt-1.5 border-t border-dashed border-line-strong pt-1.5 text-xs italic text-ink-muted">
+                  Aqui entra o preparo do exame, depois que a UDI revisar o texto em Regras. O texto de exemplo não é copiado.
                 </p>
               </div>
               <label class="block">
@@ -340,7 +369,7 @@ import MotivoChip from './MotivoChip.vue';
 import StatusTag from './StatusTag.vue';
 import AlertaCombinacao from './AlertaCombinacao.vue';
 import {
-  ROTULO_STATUS, dataCompleta, dataHora, exameCurto, exameParaPaciente, hojeIso, listaPt, nomeUnidade, primeiroNome,
+  ROTULO_STATUS, dataCompleta, dataHora, diasAte, exameCurto, exameParaPaciente, hojeIso, listaPt, nomeUnidade, primeiroNome, rotuloAntecedencia,
   type Aba, type Alerta, type ItemFila, type Motivo, type Prioridade, type StatusItem,
 } from '../lib/agenda';
 
@@ -367,6 +396,9 @@ interface DetalheResposta {
     criado_em: string;
   }[];
   dados_ausentes: string[];
+  municipio: string;
+  antecedencia_dias: number | null;
+  telefone: string | null;
 }
 
 const props = withDefaults(
@@ -406,12 +438,39 @@ const DESTINO: Record<StatusItem, Aba> = {
   CANCELADO: 'finalizados',
 };
 
+function mensagemDeContato() {
+  const nome = primeiroNome(paciente.value?.nome ?? '');
+  const exames = listaPt([...new Set(ativos.value.map((i) => exameParaPaciente(i.nome_exame)))]);
+  const alvo = ativos.value.length > 1 ? 'os seus exames' : 'o seu exame';
+  return [
+    `Olá, ${nome}. Aqui é a Central de Marcação do HC-UFPE.`,
+    `Queremos marcar ${alvo} de ${exames}.`,
+    `Responda esta mensagem em até ${props.prazoRespostaHoras} horas para combinarmos a data. Sem resposta nesse prazo, a vaga passa para o próximo paciente da fila.`,
+  ].join('\n');
+}
+
+function foraDaAntecedencia(dataIso: string) {
+  const antecedencia = paciente.value?.antecedencia_dias;
+  return antecedencia !== null && antecedencia !== undefined && diasAte(dataIso) < antecedencia;
+}
+
+function avisoDeAntecedencia(dataIso: string) {
+  const dias = diasAte(dataIso);
+  const quando = dias <= 0 ? 'é para hoje ou já passou' : dias === 1 ? 'fica a 1 dia' : `fica a ${dias} dias`;
+  return `${paciente.value?.municipio} pede ${rotuloAntecedencia(paciente.value?.antecedencia_dias)}, e esta data ${quando}. O paciente pode não conseguir chegar.`;
+}
+
 function mensagemPara(i: ItemFila, status: StatusItem, dataIso: string | null | undefined, hora = '') {
   const nome = primeiroNome(paciente.value?.nome ?? '');
   const exame = exameParaPaciente(i.nome_exame);
-  const quando = `${dataCompleta(dataIso)}${hora ? ` às ${hora}` : ''}`;
+  const quando = dataIso ? `${dataCompleta(dataIso)}${hora ? ` às ${hora}` : ''}` : '';
   const local = `no setor de ${nomeUnidade(i.unidade)} do HC-UFPE`;
   const linhas = [`Olá, ${nome}. Aqui é a Central de Marcação do HC-UFPE.`];
+  if (status === 'EM_CONTATO' && !quando) {
+    linhas.push(`Queremos marcar o seu exame de ${exame}, ${local}.`);
+    linhas.push(`Responda em até ${props.prazoRespostaHoras} horas para combinarmos a data.`);
+    return linhas.join('\n');
+  }
   if (status === 'EM_CONTATO') {
     linhas.push(`Temos vaga para o seu exame de ${exame} no dia ${quando}, ${local}.`);
     linhas.push(`Responda em até ${props.prazoRespostaHoras} horas confirmando se pode vir. Sem resposta nesse prazo, a vaga passa para o próximo paciente da fila.`);

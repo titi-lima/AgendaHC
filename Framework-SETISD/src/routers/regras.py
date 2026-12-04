@@ -12,7 +12,7 @@ from ..auth.auth import auth_handler
 from ..controllers import fila_controller as fila
 from ..dependencies import get_solicitacao_provider
 from ..helpers.audit_helper import registrar_auditoria
-from ..models.agenda import PacientePrioritario, PreparoExame, RegraPrioridade, VagasExame
+from ..models.agenda import MunicipioAntecedencia, PacientePrioritario, PreparoExame, RegraPrioridade, VagasExame
 from ..models.audit_log import AuditLog
 from ..providers.interfaces.solicitacao_provider_interface import SolicitacaoProviderInterface
 from ..resources.database import get_app_db_session
@@ -51,6 +51,11 @@ class AtualizarVagas(BaseModel):
     vagas: Optional[int] = Field(default=None, ge=0, le=9999)
 
 
+class AtualizarMunicipio(BaseModel):
+    municipio: str = Field(min_length=2, max_length=120)
+    antecedencia_dias: int = Field(ge=0, le=60)
+
+
 class AtualizarPreparo(BaseModel):
     codigo_exame: str
     texto: str = Field(max_length=2000)
@@ -59,7 +64,7 @@ class AtualizarPreparo(BaseModel):
 ACOES_DE_GOVERNANCA = (
     "ALTERAR_REGRA_PRIORIDADE", "CRIAR_REGRA_EXAME", "REMOVER_REGRA_EXAME",
     "INCLUIR_PACIENTE_PRIORITARIO", "REMOVER_PACIENTE_PRIORITARIO",
-    "ALTERAR_VAGAS_EXAME", "ALTERAR_PREPARO_EXAME",
+    "ALTERAR_VAGAS_EXAME", "ALTERAR_PREPARO_EXAME", "ALTERAR_ANTECEDENCIA_MUNICIPIO",
 )
 
 
@@ -128,7 +133,34 @@ async def listar_regras(
             {**e, "preparo": preparos.get(e["codigo"]), "vagas": (vagas.get(e["codigo"]) or {}).get("vagas")}
             for e in sorted(catalogo.values(), key=lambda e: (e["unidade"], e["nome"]))
         ],
+        "municipios": _municipios_com_pacientes(itens, await fila.carregar_municipios(db)),
+        "antecedencia_padrao_dias": fila.ANTECEDENCIA_PADRAO_DIAS,
+        "municipio_distante_dias": fila.MUNICIPIO_DISTANTE_DIAS,
     }
+
+
+def _municipios_com_pacientes(itens, tabela) -> list:
+    pacientes: dict = {}
+    nomes: dict = {}
+    for i in itens:
+        municipio = i.get("municipio")
+        if not municipio:
+            continue
+        chave = fila.chave_municipio(municipio)
+        nomes.setdefault(chave, municipio)
+        pacientes.setdefault(chave, set()).add(fila.chave_paciente(i))
+    linhas = []
+    for chave in set(nomes) | set(tabela):
+        registro = tabela.get(chave)
+        linhas.append({
+            "municipio": registro["municipio"] if registro else nomes[chave],
+            "antecedencia_dias": registro["antecedencia_dias"] if registro else fila.ANTECEDENCIA_PADRAO_DIAS,
+            "cadastrado": registro is not None,
+            "exemplo": bool(registro and registro["exemplo"]),
+            "atualizado_por": registro["atualizado_por"] if registro else None,
+            "pacientes": len(pacientes.get(chave, ())),
+        })
+    return sorted(linhas, key=lambda m: (-m["pacientes"], m["municipio"]))
 
 
 @router.put("/regras")
@@ -325,6 +357,37 @@ async def atualizar_vagas(
     return {"ok": True}
 
 
+@router.put("/municipios")
+async def atualizar_municipio(
+    corpo: AtualizarMunicipio,
+    request: Request,
+    usuario: dict = Depends(auth_handler.decode_token),
+    db: AsyncSession = Depends(get_app_db_session),
+):
+    nome = corpo.municipio.strip()
+    chave = fila.chave_municipio(nome)
+    registro = next(
+        (m for m in (await db.execute(select(MunicipioAntecedencia))).scalars().all() if fila.chave_municipio(m.municipio) == chave),
+        None,
+    )
+    anterior = {"antecedencia_dias": registro.antecedencia_dias, "exemplo": registro.exemplo} if registro else None
+    if registro:
+        registro.antecedencia_dias = corpo.antecedencia_dias
+        registro.exemplo = False
+        registro.atualizado_por = _usuario(usuario)
+    else:
+        db.add(MunicipioAntecedencia(
+            municipio=nome, antecedencia_dias=corpo.antecedencia_dias, exemplo=False, atualizado_por=_usuario(usuario),
+        ))
+    await db.commit()
+    await registrar_auditoria(
+        db=db, usuario=_usuario(usuario), categoria="CONFIGURACAO", acao="ALTERAR_ANTECEDENCIA_MUNICIPIO",
+        recurso=f"municipio:{nome}", dados_anteriores=anterior, dados_novos={"antecedencia_dias": corpo.antecedencia_dias},
+        ip_origem=_ip(request),
+    )
+    return {"ok": True}
+
+
 @router.put("/preparos")
 async def atualizar_preparo(
     corpo: AtualizarPreparo,
@@ -371,12 +434,16 @@ async def listar_auditoria_de_regras(limite: int = 30, db: AsyncSession = Depend
 
 @router.get("/painel")
 async def obter_painel(
+    de: Optional[date] = None,
+    ate: Optional[date] = None,
     provider: SolicitacaoProviderInterface = Depends(get_solicitacao_provider(STRATEGY)),
     db: AsyncSession = Depends(get_app_db_session),
 ):
     hoje = date.today()
     itens = await provider.listar_itens_solicitados()
     ctx = await fila.carregar_contexto(db, hoje)
-    painel = fila.montar_painel(itens, ctx["status_atual"], ctx["regras"], hoje, ctx["prioritarios"])
+    if de and ate and de > ate:
+        raise HTTPException(status_code=400, detail="A data inicial do período é depois da final.")
+    painel = fila.montar_painel(itens, ctx["status_atual"], ctx["regras"], hoje, ctx["prioritarios"], de=de, ate=ate)
     painel["fonte"] = provider.descricao_fonte()
     return painel

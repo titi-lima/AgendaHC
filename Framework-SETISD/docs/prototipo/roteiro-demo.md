@@ -1,4 +1,4 @@
-# Roteiro da demonstração (27/11/2026)
+# Roteiro da demonstração (04/12/2026)
 
 ## Antes de começar (5 minutos antes)
 
@@ -19,13 +19,22 @@ Tudo o que aparece é sintético: nomes, prontuários e números de solicitaçã
 7. **Regras.** Crie uma regra própria para um exame (RN-03). Cole uma lista de prontuários da nefrologia com validade. Mostre o histórico de alterações no fim da página.
 8. **Painel.** Compare a espera dos pacientes da lista de prioridade com a dos demais e mostre os contatos com prazo vencido. Exporte o resumo em CSV.
 
+## O que mudou desde 27/11 (feedback da Maíra e do Tiago Ferrão)
+
+1. **Painel com agendados e período.** Visão geral mostra agendados, cancelados e a mediana de dias do pedido até a data marcada. O período (data da solicitação) filtra tudo, com atalhos de 30 e 60 dias, e vai junto no CSV. Agendados contam o que foi registrado no AgendaHC.
+2. **Mensagem para o paciente sempre à mão.** O detalhe do paciente abre com a mensagem pronta e o botão "Copiar para o WhatsApp", sem precisar registrar nada antes. Com "Em contato" e uma data, a mensagem leva data e horário. O telefone do extrato é genérico, e a tela diz isso.
+3. **Município do paciente (RN-04).** Cada paciente mostra o município e a antecedência que ele pede. Ao oferecer ou registrar uma data mais próxima que isso, aparece um aviso. A tabela de antecedência fica em Regras (exemplo). Os municípios são inventados no CSV sintético, porque o extrato da TI traz "Recife" em todas as linhas.
+4. **Critérios ligam e desligam em Regras.** "Município distante" vem desligado; ligar ou desligar não exige código. Um critério de tipo novo ainda exige.
+5. **Preparo.** Os protocolos da Maíra ainda não chegaram; os textos seguem como exemplo.
+
 ## Perguntas para a Central e a gestão
 
 1. **Unidade ou exame?** A regra de prioridade é definida por exame (RN-03) ou por unidade? O protótipo aceita os dois: a regra da unidade vale por padrão e o exame pode ter a sua.
 2. **Ordem de contato e prazo de 24 horas.** Depois de 24 horas sem resposta, a vaga vai para o próximo. E o paciente que não respondeu: volta para o fim da fila, mantém a posição ou é cancelado depois de N tentativas?
 3. **O formulário do Google pode ser aposentado?** Com a fila lida do AGHU, o formulário serve hoje só para trazer retorno, município e telefone. Se a TI incluir esses campos no extrato (D5), ele deixa de ser necessário. Se não incluir, a importação do formulário (RF016) entra no escopo.
 4. **Quem mantém a lista de prioridade?** É a área solicitante (por exemplo, a nefrologia), a chefia da Central ou a gestão? Qual a validade padrão de uma inclusão?
-5. **Validar os exemplos.** Ordem dos critérios e limite de 60 dias, as seis combinações de exames e os textos de preparo. Tudo está marcado como exemplo na interface.
+5. **Município na ordem.** Paciente de longe deve ser chamado antes (para ter tempo de se organizar) ou a antecedência só serve para não oferecer vagas próximas demais? O critério existe e vem desligado.
+6. **Validar os exemplos.** Ordem dos critérios e limite de 60 dias, as seis combinações de exames e os textos de preparo. Tudo está marcado como exemplo na interface.
 
 ## Perguntas para a TI (hipóteses, esquema do AGHU não verificado)
 

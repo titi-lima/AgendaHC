@@ -1,4 +1,4 @@
-export type TipoMotivo = 'LISTA' | 'ESPERA' | 'CHEGADA' | 'FINAL';
+export type TipoMotivo = 'LISTA' | 'ESPERA' | 'CHEGADA' | 'FINAL' | 'MUNICIPIO';
 export type TipoCombinacao = 'SEPARAR' | 'ORDEM' | 'AGRUPAR' | 'DUPLICIDADE';
 export type Aba = 'a_chamar' | 'em_contato' | 'sem_contato' | 'finalizados';
 export type StatusItem = 'PENDENTE' | 'EM_CONTATO' | 'SEM_CONTATO' | 'AGENDADO' | 'CANCELADO';
@@ -70,6 +70,8 @@ export interface GrupoFila {
   prontuario: string;
   nome: string;
   sem_prontuario: boolean;
+  municipio?: string;
+  antecedencia_dias?: number | null;
   posicao: number | null;
   motivo: Motivo;
   prioridade: Prioridade | null;
@@ -95,6 +97,7 @@ export interface Regra {
 export const ROTULO_CRITERIO: Record<string, string> = {
   LISTA_PRIORIDADE: 'Lista de prioridade',
   ESPERA_LIMITE: 'Espera acima do limite da unidade',
+  ANTECEDENCIA_MUNICIPIO: 'Município distante',
   ORDEM_CHEGADA: 'Ordem de chegada',
 };
 
@@ -138,6 +141,18 @@ export function baixarCsv(nomeArquivo: string, linhas: (string | number | null |
   link.download = nomeArquivo;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+export function diasAte(dataIso: string): number {
+  const alvo = new Date(`${dataIso}T12:00:00`);
+  const hoje = new Date();
+  hoje.setHours(12, 0, 0, 0);
+  return Math.round((alvo.getTime() - hoje.getTime()) / 86400000);
+}
+
+export function rotuloAntecedencia(dias: number | null | undefined): string {
+  if (dias === null || dias === undefined) return '';
+  return dias === 1 ? '1 dia de antecedência' : `${dias} dias de antecedência`;
 }
 
 export function hojeIso(): string {

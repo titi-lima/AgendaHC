@@ -96,8 +96,23 @@
                 <button type="button" @click="mover(i, 1)" :disabled="i === edicao.criterios.length - 1" class="rounded p-1 text-ink-muted hover:bg-surface-sunken hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed" :aria-label="`Descer ${ROTULO_CRITERIO[c]}`">
                   <ChevronDownIcon class="h-4 w-4" />
                 </button>
+                <button type="button" @click="desativar(i)" :disabled="edicao.criterios.length === 1" class="rounded p-1 text-ink-muted hover:bg-separar-bg hover:text-separar-ink disabled:opacity-40 disabled:cursor-not-allowed" :aria-label="`Desativar ${ROTULO_CRITERIO[c]}`">
+                  <XMarkIcon class="h-4 w-4" />
+                </button>
               </li>
             </ol>
+            <div v-if="criteriosInativos.length" class="max-w-lg">
+              <p class="text-xs font-bold text-ink-muted">Critérios desativados</p>
+              <ul class="mt-1 flex flex-wrap gap-2">
+                <li v-for="c in criteriosInativos" :key="c">
+                  <button type="button" @click="ativar(c)" class="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink ring-1 ring-campo hover:bg-surface-sunken">
+                    <PlusIcon class="h-3.5 w-3.5 text-acao" aria-hidden="true" />
+                    {{ c === 'ANTECEDENCIA_MUNICIPIO' ? `Município distante (${dados.municipio_distante_dias}+ dias de antecedência)` : ROTULO_CRITERIO[c] }}
+                  </button>
+                </li>
+              </ul>
+              <p class="mt-1.5 text-xs text-ink-muted">Ordem de chegada sempre desempata no fim. Um critério novo, que não esteja nesta lista, ainda precisa de programação.</p>
+            </div>
 
             <label class="flex items-center gap-3 text-sm text-ink">
               <span class="font-semibold">Limite de espera</span>
@@ -299,6 +314,51 @@
         </table>
       </section>
 
+      <section id="sec-municipios" class="rounded-lg bg-surface ring-1 ring-line overflow-hidden scroll-mt-4">
+        <div class="px-5 pt-4 pb-3">
+          <h2 class="text-base font-extrabold text-ink">Antecedência por município</h2>
+          <p class="text-xs text-ink-muted mt-0.5">
+            Quantos dias antes o paciente de cada município precisa saber da data para conseguir chegar ao HC. O registro avisa quando a data oferecida fica mais perto que isso.
+            Municípios sem cadastro usam {{ dados.antecedencia_padrao_dias }} dias. Valores de exemplo, a validar com a Central.
+          </p>
+        </div>
+        <table class="w-full text-sm">
+          <thead class="text-left text-xs font-bold text-ink-muted border-y border-line bg-surface-sunken whitespace-nowrap">
+            <tr>
+              <th scope="col" class="pl-5 pr-2 py-2">Município</th>
+              <th scope="col" class="px-2 py-2 text-right">Pacientes no extrato</th>
+              <th scope="col" class="px-2 py-2">Antecedência</th>
+              <th scope="col" class="pl-2 pr-5 py-2">Origem</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="m in dados.municipios" :key="m.municipio" class="border-b border-line last:border-0">
+              <th scope="row" class="pl-5 pr-2 py-2 text-left font-semibold text-ink">{{ m.municipio }}</th>
+              <td class="tabular px-2 py-2 text-right text-ink">{{ m.pacientes }}</td>
+              <td class="px-2 py-2">
+                <label class="inline-flex items-center gap-2 text-ink-muted">
+                  <input
+                    :value="m.antecedencia_dias"
+                    @change="salvarMunicipio(m.municipio, ($event.target as HTMLInputElement).value)"
+                    type="number"
+                    min="0"
+                    max="60"
+                    :aria-label="`Antecedência em dias para ${m.municipio}`"
+                    class="tabular w-16 rounded-md border border-campo bg-surface px-2 py-1 text-sm text-ink"
+                  />
+                  dias
+                </label>
+              </td>
+              <td class="pl-2 pr-5 py-2 text-xs text-ink-muted">
+                <template v-if="!m.cadastrado">Sem cadastro, usa o padrão</template>
+                <template v-else-if="m.exemplo">Exemplo</template>
+                <template v-else>Alterado por {{ m.atualizado_por }}</template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
       <section id="sec-combinacoes" class="rounded-lg bg-surface ring-1 ring-line overflow-hidden scroll-mt-4">
         <div class="px-5 pt-4 pb-3">
           <h2 class="text-base font-extrabold text-ink">Combinações de exames</h2>
@@ -354,7 +414,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useToast } from 'vue-toastification';
-import { ChevronUpIcon, ChevronDownIcon, TrashIcon, UserPlusIcon } from '@heroicons/vue/20/solid';
+import { ChevronUpIcon, ChevronDownIcon, PlusIcon, TrashIcon, UserPlusIcon, XMarkIcon } from '@heroicons/vue/20/solid';
 import api from '../services/api';
 import AlertaCombinacao from '../components/AlertaCombinacao.vue';
 import {
@@ -382,6 +442,9 @@ interface RespostaRegras {
   prioritarios: Prioridade[];
   combinacoes: { id: number; exame_a: string; exame_b: string; tipo: TipoCombinacao; orientacao: string; exemplo: boolean }[];
   exames: ExameCatalogo[];
+  municipios: { municipio: string; antecedencia_dias: number; cadastrado: boolean; exemplo: boolean; atualizado_por: string | null; pacientes: number }[];
+  antecedencia_padrao_dias: number;
+  municipio_distante_dias: number;
 }
 
 interface RegistroAuditoria {
@@ -405,6 +468,7 @@ const SECOES = [
   { id: 'sec-criterios', rotulo: 'Critérios' },
   { id: 'sec-lista', rotulo: 'Lista de prioridade' },
   { id: 'sec-preparo', rotulo: 'Preparo' },
+  { id: 'sec-municipios', rotulo: 'Municípios' },
   { id: 'sec-combinacoes', rotulo: 'Combinações' },
   { id: 'sec-historico', rotulo: 'Histórico' },
 ];
@@ -417,6 +481,7 @@ const ROTULO_ACAO: Record<string, string> = {
   REMOVER_PACIENTE_PRIORITARIO: 'Removido da lista',
   ALTERAR_VAGAS_EXAME: 'Vagas alteradas',
   ALTERAR_PREPARO_EXAME: 'Preparo alterado',
+  ALTERAR_ANTECEDENCIA_MUNICIPIO: 'Antecedência alterada',
 };
 
 const toast = useToast();
@@ -494,6 +559,7 @@ function nomeDoRecurso(recurso: string) {
   if (tipo === 'exame') return exameCurto(examesPorCodigo.value.get(valor)?.nome ?? valor);
   if (tipo === 'regra') return nomeDaRegra({ unidade: valor } as Regra);
   if (tipo === 'prontuario') return `Prontuário ${valor}`;
+  if (tipo === 'municipio') return valor;
   return recurso;
 }
 
@@ -517,6 +583,8 @@ function descreverAuditoria(a: RegistroAuditoria) {
       return `${alvo}, ${antes.area ?? ''}`;
     case 'ALTERAR_VAGAS_EXAME':
       return `${alvo}, de ${antes.vagas ?? 'nenhuma'} para ${depois.vagas ?? 'nenhuma'}`;
+    case 'ALTERAR_ANTECEDENCIA_MUNICIPIO':
+      return `${alvo}, de ${antes.antecedencia_dias ?? 'padrão'} para ${depois.antecedencia_dias} dias`;
     case 'ALTERAR_PREPARO_EXAME':
       return depois.texto ? `${alvo}, texto revisado` : `${alvo}, preparo removido`;
     default:
@@ -542,6 +610,36 @@ function escolher(r: Regra) {
 
 function desfazer() {
   if (original.value) escolher(original.value);
+}
+
+const criteriosInativos = computed(() =>
+  (dados.value?.criterios_disponiveis ?? []).filter((c) => !edicao.value?.criterios.includes(c)),
+);
+
+function desativar(i: number) {
+  edicao.value?.criterios.splice(i, 1);
+}
+
+function ativar(c: string) {
+  if (!edicao.value) return;
+  const fim = edicao.value.criterios.indexOf('ORDEM_CHEGADA');
+  if (c === 'ORDEM_CHEGADA' || fim < 0) edicao.value.criterios.push(c);
+  else edicao.value.criterios.splice(fim, 0, c);
+}
+
+async function salvarMunicipio(municipio: string, valor: string) {
+  const dias = Number(valor);
+  if (!Number.isInteger(dias) || dias < 0 || dias > 60) {
+    toast.error('Informe um número de dias entre 0 e 60.');
+    return;
+  }
+  try {
+    await api.put('/api/municipios', { municipio, antecedencia_dias: dias });
+    toast.success(`${municipio}: ${dias === 1 ? '1 dia' : `${dias} dias`} de antecedência.`);
+    await carregar(edicao.value?.unidade);
+  } catch (e: any) {
+    toast.error(e?.response?.data?.detail ?? 'Não foi possível salvar.');
+  }
 }
 
 function mover(i: number, delta: number) {

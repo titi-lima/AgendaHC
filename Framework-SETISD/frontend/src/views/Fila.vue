@@ -241,6 +241,9 @@
                     <template v-if="l.g.sem_prontuario">Sem prontuário no extrato</template>
                     <template v-else>Prontuário {{ l.g.prontuario }}</template>
                   </p>
+                  <p v-if="l.g.municipio" class="text-xs text-ink-muted">
+                    {{ l.g.municipio }}<template v-if="(l.g.antecedencia_dias ?? 0) >= 3">, {{ rotuloAntecedencia(l.g.antecedencia_dias) }}</template>
+                  </p>
                 </td>
                 <td class="px-2 py-2.5">
                   <ul class="space-y-1.5">
@@ -365,6 +368,7 @@ import {
   hojeIso,
   nomeUnidade,
   quandoCurto,
+  rotuloAntecedencia,
   type Aba,
   type Alerta,
   type GrupoFila,
@@ -431,6 +435,7 @@ const VAZIO_DA_ABA: Record<Aba, { titulo: string; texto: string }> = {
 const CORES_CRITERIO: Record<string, string> = {
   LISTA_PRIORIDADE: 'bg-lista-bg text-lista-ink',
   ESPERA_LIMITE: 'bg-espera-bg text-espera-ink',
+  ANTECEDENCIA_MUNICIPIO: 'bg-municipio-bg text-municipio-ink',
   ORDEM_CHEGADA: 'bg-chegada-bg text-chegada-ink',
 };
 
@@ -482,7 +487,10 @@ const gruposFiltrados = computed(() => {
   const grupos = dados.value?.grupos ?? [];
   if (!termo) return grupos;
   return grupos.filter(
-    (g) => g.nome.toLowerCase().includes(termo) || g.prontuario.includes(termo) || g.itens.some((i) => i.codigo_solicitacao.includes(termo)),
+    (g) => g.nome.toLowerCase().includes(termo)
+      || g.prontuario.includes(termo)
+      || (g.municipio ?? '').toLowerCase().includes(termo)
+      || g.itens.some((i) => i.codigo_solicitacao.includes(termo)),
   );
 });
 
@@ -760,13 +768,13 @@ async function salvarVagas() {
 
 function exportarCsv() {
   const linhas: (string | number | null)[][] = [[
-    'Posição', 'Paciente', 'Prontuário', 'Exame', 'Solicitação', 'Data da solicitação', 'Unidade', 'Espera (dias)',
+    'Posição', 'Paciente', 'Prontuário', 'Município', 'Exame', 'Solicitação', 'Data da solicitação', 'Unidade', 'Espera (dias)',
     'Motivo da posição', 'Situação', 'Registrado por', 'Alertas',
   ]];
   for (const g of gruposFiltrados.value) {
     for (const i of g.itens.filter((item) => item.na_unidade)) {
       linhas.push([
-        g.posicao, g.nome, g.prontuario, exameCurto(i.nome_exame), i.codigo_solicitacao, dataCompleta(i.data_solicitacao),
+        g.posicao, g.nome, g.prontuario, g.municipio ?? '', exameCurto(i.nome_exame), i.codigo_solicitacao, dataCompleta(i.data_solicitacao),
         nomeUnidade(i.unidade), i.espera_dias, g.motivo.rotulo, ROTULO_STATUS[i.status], i.status_info?.usuario ?? '',
         g.alertas.map((a) => ROTULO_COMBINACAO[a.tipo]).join(', '),
       ]);

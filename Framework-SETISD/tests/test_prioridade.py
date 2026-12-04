@@ -210,3 +210,47 @@ def test_api_novos_endpoints_respondem(client):
     assert client.get("/api/fila?aba=invalida", headers=h).status_code == 400
     assert client.get("/api/regras/auditoria", headers=h).status_code == 200
     assert "prioridade" in client.get("/api/painel", headers=h).json()
+
+
+def test_criterio_de_municipio_so_vale_quando_ativado():
+    itens = [
+        {**item("1", "10", "2026-10-01"), "municipio": "Recife"},
+        {**item("2", "20", "2026-10-20"), "municipio": "Petrolina"},
+    ]
+    tabela = {"recife": {"municipio": "Recife", "antecedencia_dias": 1}, "petrolina": {"municipio": "Petrolina", "antecedencia_dias": 7}}
+    padrao = ranquear_fila(itens, {}, [], REGRAS, [], HOJE, municipios=tabela)
+    assert ordem(padrao) == ["1", "2"]
+    assert padrao["grupos"][1]["antecedencia_dias"] == 7
+    regras = {"*": {**REGRAS["*"], "criterios": ["ANTECEDENCIA_MUNICIPIO", "ORDEM_CHEGADA"]}}
+    r = ranquear_fila(itens, {}, [], regras, [], HOJE, municipios=tabela)
+    assert ordem(r) == ["2", "1"]
+    assert r["grupos"][0]["motivo"]["tipo"] == "MUNICIPIO"
+
+
+def test_municipio_fora_da_tabela_usa_antecedencia_padrao_e_ignora_acentos():
+    from src.controllers.fila_controller import ANTECEDENCIA_PADRAO_DIAS, antecedencia_do_municipio
+    tabela = {"sao lourenco da mata": {"municipio": "São Lourenço da Mata", "antecedencia_dias": 1}}
+    assert antecedencia_do_municipio("SAO LOURENÇO  DA MATA", tabela) == 1
+    assert antecedencia_do_municipio("Exu", tabela) == ANTECEDENCIA_PADRAO_DIAS
+    assert antecedencia_do_municipio("", tabela) is None
+
+
+def test_telefone_generico_do_extrato_nao_conta_como_valido():
+    from src.controllers.fila_controller import telefone_valido
+    assert not telefone_valido("81999999999")
+    assert not telefone_valido("81900000000")
+    assert telefone_valido("81 98765-4321")
+
+
+def test_painel_separa_agendados_e_filtra_periodo():
+    itens = [item("1", "10", "2026-09-01"), item("2", "20", "2026-10-20"), item("3", "30", "2026-11-01")]
+    status = {
+        ("10", "USAX"): {"status": "AGENDADO", "data_agendada": "2026-09-21"},
+        ("20", "USAX"): {"status": "CANCELADO"},
+    }
+    p = montar_painel(itens, status, REGRAS, HOJE, agora=AGORA)
+    assert (p["totais"]["agendados"], p["totais"]["cancelados"], p["totais"]["pendentes"]) == (1, 1, 1)
+    assert p["totais"]["dias_ate_data_marcada"] == 20
+    periodo = montar_painel(itens, status, REGRAS, HOJE, agora=AGORA, de=date(2026, 10, 1), ate=date(2026, 10, 31))
+    assert (periodo["totais"]["agendados"], periodo["totais"]["cancelados"], periodo["totais"]["pendentes"]) == (0, 1, 0)
+    assert periodo["periodo"] == {"de": "2026-10-01", "ate": "2026-10-31"}

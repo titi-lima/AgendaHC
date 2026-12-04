@@ -21,11 +21,12 @@ Roteiro da apresentação e perguntas para a Central e a TI: [roteiro-demo.md](r
 
 ## O que é real e o que é exemplo
 
-- **Dados do repositório:** `data/solicitacoes_sinteticas.csv` tem a mesma estrutura e distribuição do extrato anonimizado do AGHU enviado pela TI do HC (576 itens, 415 pacientes, 49 exames, ago–set/2026), mas prontuários, nomes, códigos de solicitação e profissionais são fictícios. As datas foram deslocadas para que a solicitação mais recente seja de 25/11/2026, então a espera (contada até hoje) fica parecida com a do extrato recém-tirado. As capturas de tela usam esses dados.
+- **Dados do repositório:** `data/solicitacoes_sinteticas.csv` tem a mesma estrutura e distribuição do extrato anonimizado do AGHU enviado pela TI do HC (576 itens, 415 pacientes, 49 exames, ago–set/2026), mas prontuários, nomes, códigos de solicitação e profissionais são fictícios. As datas são deslocadas para que a solicitação mais recente seja da véspera da demonstração, então a espera (contada até hoje) fica parecida com a do extrato recém-tirado. Para deslocar de novo: `uv run python docs/prototipo/ajustar_dados_sinteticos.py --ate AAAA-MM-DD`. As capturas de tela usam esses dados.
 - **Extrato real:** fica fora do Git (`data/solicitacoes.csv` está no `.gitignore`). Para usá-lo localmente, baixe o CSV do Drive da turma e aponte `SOLICITACAO_CSV_PATH` para ele no `.env`.
 - **Exemplo (marcado como tal na interface):** a ordem dos critérios, os 6 pacientes da lista de prioridade (nefrologia/oncologia), as 6 combinações de exames (montadas a partir dos pares mais frequentes no extrato), os textos de preparo e 11 registros de contato e resultado (feitos pelo usuário "sistema", com horários relativos ao momento em que o sistema sobe). Tudo precisa ser validado com a Central e a UDI. Os textos de preparo de exemplo não entram na mensagem ao paciente.
 - **Prazo de 24 horas:** veio da validação com a Central em 06/11/2026 (o paciente tem 24 horas para confirmar a data oferecida; sem resposta, a vaga vai para o próximo). O que acontece depois com o paciente ainda está em aberto (ver o roteiro).
-- **Ausente:** data de retorno, município e telefone não estão no extrato. A interface diz isso em vez de inventar; entram como critérios quando a TI incluir os campos.
+- **Município (inventado):** no extrato da TI a coluna `cidade` vem fixa em "Recife" e o telefone vem genérico nas 576 linhas. Para mostrar a antecedência por município (RN-04), o CSV sintético distribui 20 municípios de Pernambuco entre os pacientes (`docs/prototipo/ajustar_dados_sinteticos.py`). A tabela de antecedência em Regras é exemplo. Em produção o município continua dependendo da TI (D5).
+- **Ausente:** data de retorno e telefone válido não estão no extrato. A interface diz isso em vez de inventar.
 
 ## Como rodar
 
@@ -49,7 +50,7 @@ uv run pytest
 uv run python audit_framework.py .
 ```
 
-Resultado atual: 30 testes passando e 11/11 pilares do auditor. O `audit_framework.py` do framework tem um erro na função `colorize` (usa `ENDC` em vez de `Colors.ENDC`) e para antes do relatório; o resultado acima foi obtido sem alterar o arquivo, definindo `ENDC` antes de executá-lo.
+Resultado atual: 34 testes passando e 11/11 pilares do auditor. O `audit_framework.py` do framework tem um erro na função `colorize` (usa `ENDC` em vez de `Colors.ENDC`) e para antes do relatório; o resultado acima foi obtido sem alterar o arquivo, definindo `ENDC` antes de executá-lo.
 
 ## Capturas de tela
 
