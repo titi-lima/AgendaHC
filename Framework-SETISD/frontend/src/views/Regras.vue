@@ -121,7 +121,7 @@
             </label>
 
             <p class="text-xs text-ink-muted max-w-lg">
-              Data de retorno e distância do município entram como critérios quando o extrato do AGHU trouxer esses campos.
+              Data de retorno entra como critério quando o extrato do AGHU trouxer esse campo. Hoje o extrato traz o município fixo em Recife; a fila usa municípios de exemplo.
             </p>
 
             <div class="flex flex-wrap items-center gap-3">
