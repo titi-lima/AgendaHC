@@ -69,9 +69,8 @@
           {{ copiado === 'msg-contato' ? 'Mensagem copiada' : 'Copiar para o WhatsApp' }}
         </button>
         <p class="mt-1.5 text-xs text-ink-muted">
-          <template v-if="paciente.telefone">Telefone no extrato: <span class="tabular font-semibold text-ink">{{ paciente.telefone }}</span></template>
-          <template v-else>O extrato do AGHU traz um telefone genérico. Confira o número no cadastro do paciente no AGHU.</template>
-          Para oferecer uma data, registre "Em contato" no exame. A mensagem passa a levar a data e o horário.
+          <template v-if="paciente.telefone">Telefone <span class="tabular font-semibold text-ink">{{ paciente.telefone }}</span></template>
+          <template v-else>Telefone genérico no extrato. Confira no AGHU.</template>
         </p>
       </section>
 
@@ -110,7 +109,6 @@
             </span>
             <textarea v-model="lote.observacao" :required="lote.status === 'CANCELADO'" rows="2" class="mt-1 block w-full rounded-md border border-campo bg-surface px-2.5 py-1.5 text-sm text-ink"></textarea>
           </label>
-          <p class="text-xs text-ink-muted">O contato é com o paciente, então vale para todos. O agendamento continua exame a exame, porque cada um tem data própria.</p>
           <p v-if="erroLote" class="text-xs font-semibold text-separar-ink" role="alert">{{ erroLote }}</p>
           <div class="flex items-center gap-2">
             <button type="submit" :disabled="salvando || !lote.status" class="rounded-md bg-acao px-3 py-1.5 text-sm font-bold text-white hover:bg-acao-hover disabled:bg-paper-disabled disabled:text-ink-muted">
@@ -244,7 +242,7 @@
                 </p>
                 <p class="mt-1.5 whitespace-pre-line text-xs text-ink text-pretty">{{ mensagemPara(i, form.status as StatusItem, form.data, form.hora) }}</p>
                 <p v-if="form.status === 'AGENDADO' && i.preparo?.exemplo" class="mt-1.5 border-t border-dashed border-line-strong pt-1.5 text-xs italic text-ink-muted">
-                  Aqui entra o preparo do exame, depois que a UDI revisar o texto em Regras. O texto de exemplo não é copiado.
+                  Preparo: aguardando revisão da UDI.
                 </p>
               </div>
               <label class="block">
@@ -355,7 +353,7 @@
             </span>
           </li>
         </ol>
-        <p v-else class="text-sm text-ink-muted text-pretty">Nenhum registro ainda. Cada resultado registrado aparece aqui, com quem registrou e quando.</p>
+        <p v-else class="text-sm text-ink-muted text-pretty">Nenhum registro ainda.</p>
       </section>
     </div>
   </div>

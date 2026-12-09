@@ -60,7 +60,7 @@
             </dd>
           </div>
           <div>
-            <dt class="text-xs font-bold text-ink-muted">Agendados</dt>
+            <dt class="text-xs font-bold text-ink-muted">Agendados no AgendaHC</dt>
             <dd class="tabular text-3xl font-extrabold text-ok-ink">{{ dados.totais.agendados }}</dd>
             <dd class="tabular text-xs text-ink-muted">{{ dados.totais.cancelados }} {{ dados.totais.cancelados === 1 ? 'cancelado' : 'cancelados' }}</dd>
           </div>
@@ -89,7 +89,6 @@
       <div class="grid gap-6 lg:grid-cols-2">
         <section class="rounded-lg bg-surface ring-1 ring-line p-5" aria-labelledby="titulo-prioridade">
           <h2 id="titulo-prioridade" class="text-base font-extrabold text-ink">Espera da lista de prioridade</h2>
-          <p class="mt-0.5 text-xs text-ink-muted">Espera mediana dos exames pendentes, em dias.</p>
           <dl class="mt-4 grid grid-cols-2 divide-x divide-line">
             <div class="pr-5">
               <dt class="text-xs font-bold text-lista-ink">Na lista de prioridade</dt>
@@ -112,7 +111,6 @@
 
         <section class="rounded-lg bg-surface ring-1 ring-line p-5" aria-labelledby="titulo-contato">
           <h2 id="titulo-contato" class="text-base font-extrabold text-ink">Contato com pacientes</h2>
-          <p class="mt-0.5 text-xs text-ink-muted">Exames em tentativa de contato agora. O paciente tem 24 horas para confirmar a data.</p>
           <dl class="mt-4 grid grid-cols-3 gap-4">
             <div>
               <dt class="text-xs font-bold text-ink-muted">Aguardando resposta</dt>
@@ -182,9 +180,6 @@
         </table>
       </section>
 
-      <p class="text-xs text-ink-muted max-w-prose text-pretty">
-        A espera é contada da data da solicitação até hoje. Agendados e cancelados contam o que foi registrado no AgendaHC: uma marcação feita só no AGHU continua pendente até ser registrada aqui. Clique numa unidade para abrir a fila dela.
-      </p>
     </template>
   </div>
 </template>

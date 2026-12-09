@@ -18,9 +18,6 @@
       <section id="sec-criterios" class="rounded-lg bg-surface ring-1 ring-line overflow-hidden scroll-mt-4">
         <div class="px-5 pt-4 pb-3 border-b border-line">
           <h2 class="text-base font-extrabold text-ink">Ordem dos critérios por unidade e por exame</h2>
-          <p class="text-xs text-ink-muted mt-0.5">
-            A fila aplica os critérios de cima para baixo. A regra própria de um exame vale quando a fila está filtrada por ele.
-          </p>
         </div>
         <div class="grid md:grid-cols-[17rem_1fr]">
           <div class="border-r border-line bg-surface-sunken py-2 max-h-[30rem] overflow-y-auto">
@@ -77,13 +74,11 @@
               <h3 class="text-sm font-extrabold text-ink">{{ edicao.unidade === '*' ? 'Regra padrão' : nomeDaRegra(edicao) }}</h3>
               <span class="text-xs text-ink-muted">
                 versão {{ edicao.versao }}
-                <template v-if="edicao.exemplo"> (exemplo, a validar com a Central)</template>
+                <template v-if="ehRegraDeExame(edicao.unidade)">, vale com o filtro deste exame</template>
+                <template v-if="edicao.exemplo"> (exemplo)</template>
                 <template v-else>, alterada por {{ edicao.atualizado_por }}</template>
               </span>
             </div>
-            <p v-if="ehRegraDeExame(edicao.unidade)" class="text-xs text-ink-muted max-w-lg">
-              Vale na fila filtrada por este exame. Sem filtro, a fila usa a regra da unidade.
-            </p>
 
             <ol class="space-y-1.5 max-w-lg">
               <li v-for="(c, i) in edicao.criterios" :key="c" class="flex items-center gap-3 rounded-md bg-surface ring-1 ring-line px-3 py-2">
@@ -112,7 +107,6 @@
                   </button>
                 </li>
               </ul>
-              <p class="mt-1.5 text-xs text-ink-muted">Ordem de chegada sempre desempata no fim. Um critério novo, que não esteja nesta lista, ainda precisa de programação.</p>
             </div>
 
             <label class="flex items-center gap-3 text-sm text-ink">
@@ -121,9 +115,6 @@
               <span class="text-ink-muted">dias</span>
             </label>
 
-            <p class="text-xs text-ink-muted max-w-lg">
-              Data de retorno entra como critério quando o extrato do AGHU trouxer esse campo. Hoje o extrato traz o município fixo em Recife; a fila usa municípios de exemplo.
-            </p>
 
             <div class="flex flex-wrap items-center gap-3">
               <button v-if="podeEditar" type="submit" :disabled="salvando || !alterada" class="rounded-md bg-acao px-4 py-2 text-sm font-bold text-white hover:bg-acao-hover disabled:bg-paper-disabled disabled:text-ink-muted">
@@ -155,7 +146,6 @@
         <div class="px-5 pt-4 pb-3 flex flex-wrap items-baseline justify-between gap-3">
           <div>
             <h2 class="text-base font-extrabold text-ink">Lista de prioridade</h2>
-            <p class="text-xs text-ink-muted mt-0.5">Mantida pelas áreas solicitantes, com validade. Substitui as listas avulsas enviadas à Central.</p>
           </div>
           <button
             v-if="!lote.aberto && authStore.pode('prioridade.editar')"
@@ -265,9 +255,6 @@
         <div class="px-5 pt-4 pb-3 flex flex-wrap items-baseline justify-between gap-3">
           <div>
             <h2 class="text-base font-extrabold text-ink">Preparo por exame</h2>
-            <p class="text-xs text-ink-muted mt-0.5">
-              Aparece no detalhe do paciente e na mensagem para o WhatsApp. Texto de exemplo só entra na mensagem depois de revisado.
-            </p>
           </div>
           <label v-if="podeEditar" class="flex items-center gap-2 text-xs font-bold text-ink-muted">
             Adicionar para
@@ -303,7 +290,7 @@
                 <template v-else>
                   <p class="text-ink text-pretty">{{ e.preparo?.texto }}</p>
                   <p class="mt-0.5 text-xs text-ink-muted">
-                    <template v-if="e.preparo?.exemplo">Texto de exemplo, a validar com a UDI</template>
+                    <span v-if="e.preparo?.exemplo" class="rounded bg-chegada-bg px-1.5 py-px font-bold text-chegada-ink">exemplo</span>
                     <template v-else>Revisado por {{ e.preparo?.atualizado_por }} em {{ dataHora(e.preparo?.atualizado_em) }}</template>
                   </p>
                 </template>
@@ -319,10 +306,6 @@
       <section id="sec-municipios" class="rounded-lg bg-surface ring-1 ring-line overflow-hidden scroll-mt-4">
         <div class="px-5 pt-4 pb-3">
           <h2 class="text-base font-extrabold text-ink">Antecedência por município</h2>
-          <p class="text-xs text-ink-muted mt-0.5">
-            Quantos dias antes o paciente de cada município precisa saber da data para conseguir chegar ao HC. O registro avisa quando a data oferecida fica mais perto que isso.
-            Municípios sem cadastro usam {{ dados.antecedencia_padrao_dias }} dias. Valores de exemplo, a validar com a Central.
-          </p>
         </div>
         <table class="w-full text-sm">
           <thead class="text-left text-xs font-bold text-ink-muted border-y border-line bg-surface-sunken whitespace-nowrap">
@@ -353,7 +336,7 @@
                 </label>
               </td>
               <td class="pl-2 pr-5 py-2 text-xs text-ink-muted">
-                <template v-if="!m.cadastrado">Sem cadastro, usa o padrão</template>
+                <template v-if="!m.cadastrado">Sem cadastro, usa {{ dados.antecedencia_padrao_dias }} dias</template>
                 <template v-else-if="m.exemplo">Exemplo</template>
                 <template v-else>Alterado por {{ m.atualizado_por }}</template>
               </td>
@@ -364,8 +347,7 @@
 
       <section id="sec-combinacoes" class="rounded-lg bg-surface ring-1 ring-line overflow-hidden scroll-mt-4">
         <div class="px-5 pt-4 pb-3">
-          <h2 class="text-base font-extrabold text-ink">Combinações de exames</h2>
-          <p class="text-xs text-ink-muted mt-0.5">Regras de exemplo montadas a partir dos pares mais frequentes no extrato. A UDI precisa validar cada uma.</p>
+          <h2 class="flex items-center gap-2 text-base font-extrabold text-ink">Combinações de exames <span class="rounded bg-chegada-bg px-1.5 py-px text-xs font-bold text-chegada-ink">exemplo</span></h2>
         </div>
         <table class="w-full text-sm">
           <thead class="text-left text-xs font-bold text-ink-muted border-y border-line bg-surface-sunken whitespace-nowrap">
@@ -388,7 +370,6 @@
       <section id="sec-historico" class="rounded-lg bg-surface ring-1 ring-line overflow-hidden scroll-mt-4">
         <div class="px-5 pt-4 pb-3">
           <h2 class="text-base font-extrabold text-ink">Histórico de alterações</h2>
-          <p class="text-xs text-ink-muted mt-0.5">Regras, lista de prioridade, vagas e preparo, tirados da auditoria.</p>
         </div>
         <table v-if="auditoria.length" class="w-full text-sm">
           <thead class="text-left text-xs font-bold text-ink-muted border-y border-line bg-surface-sunken whitespace-nowrap">
@@ -408,7 +389,7 @@
             </tr>
           </tbody>
         </table>
-        <p v-else class="px-5 pb-4 text-sm text-ink-muted">Nenhuma alteração registrada ainda. As regras, listas e preparos atuais são os de exemplo.</p>
+        <p v-else class="px-5 pb-4 text-sm text-ink-muted">Nenhuma alteração registrada ainda.</p>
       </section>
     </template>
   </div>

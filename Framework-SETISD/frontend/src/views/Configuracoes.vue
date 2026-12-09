@@ -101,7 +101,6 @@
             <tr v-for="p in dados.perfis" :key="p.perfil" class="border-b border-line last:border-0">
               <th scope="row" class="pl-5 pr-2 py-2.5 text-left">
                 <p class="font-semibold text-ink">{{ p.rotulo }}</p>
-                <p class="text-xs font-normal text-ink-muted max-w-[18rem]">{{ p.descricao }}</p>
               </th>
               <td v-for="a in ACOES" :key="a.permissao" class="px-2 py-2.5 text-center">
                 <CheckIcon v-if="p.permissoes.includes(a.permissao)" class="mx-auto h-5 w-5 text-ok-ink" aria-label="Pode" />

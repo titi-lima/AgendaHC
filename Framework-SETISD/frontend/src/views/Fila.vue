@@ -168,9 +168,7 @@
           role="status"
         >
           <span class="font-bold">Agenda sem vagas abertas para {{ exameCurto(nomeDoExame) }}.</span>
-          <span>A fila continua visível, mas não há data para oferecer.</span>
         </div>
-        <p v-if="dados && notaDaAba" class="border-b border-line bg-surface-sunken px-6 py-2 text-xs text-ink-muted">{{ notaDaAba }}</p>
         <div v-if="erro && dados" class="flex items-center gap-3 border-b border-line bg-separar-bg px-6 py-2 text-sm text-separar-ink" role="alert">
           <span class="font-bold">Não foi possível atualizar.</span>
           <span>Mostrando a última leitura. {{ erro }}</span>
@@ -301,15 +299,13 @@
 
         <div v-if="dados && !gruposFiltrados.length && busca.trim()" class="px-6 py-12 text-center">
           <p class="font-bold text-ink">Nenhum paciente encontrado para “{{ busca }}” em {{ ROTULO_ABA[aba] }}{{ unidade ? `, ${nomeUnidade(unidade)}` : '' }}.</p>
-          <p class="mt-1 text-sm text-ink-muted">Busque pelo nome como aparece no AGHU, pelo prontuário ou pelo número da solicitação. A busca vale para a aba aberta.</p>
           <div class="mt-3 flex justify-center gap-4 text-sm font-semibold">
             <button v-if="unidade" type="button" @click="trocarUnidade(null)" class="text-acao underline underline-offset-2">Buscar em todas as unidades</button>
             <button type="button" @click="busca = ''" class="text-acao underline underline-offset-2">Limpar busca</button>
           </div>
         </div>
         <div v-else-if="dados && !gruposFiltrados.length" class="px-6 py-12 text-center">
-          <p class="font-bold text-ink">{{ VAZIO_DA_ABA[aba].titulo }}</p>
-          <p class="mt-1 text-sm text-ink-muted">{{ VAZIO_DA_ABA[aba].texto }}</p>
+          <p class="font-bold text-ink">{{ VAZIO_DA_ABA[aba] }}</p>
         </div>
 
         <div v-if="gruposFiltrados.length > limite" class="px-6 py-4 flex items-center gap-3 text-sm text-ink-muted">
@@ -317,7 +313,7 @@
           <button type="button" @click="limite += 60" class="rounded-md border border-campo bg-surface px-3 py-1.5 font-semibold text-ink hover:bg-surface-sunken">Mostrar mais 60</button>
         </div>
 
-        <p id="ajuda-teclado" class="px-6 py-4 text-xs text-ink-muted">
+        <p id="ajuda-teclado" class="sr-only">
           Teclado: ↑ ↓ para percorrer, Enter abre o paciente, R registra o resultado do primeiro exame, Esc fecha, Home e End vão ao início e ao fim, / busca.
         </p>
       </div>
@@ -416,23 +412,11 @@ type Linha = { chave: string; g: GrupoFila; idx: number } | { chave: string; g: 
 
 const ABAS: Aba[] = ['a_chamar', 'em_contato', 'sem_contato', 'finalizados'];
 
-const VAZIO_DA_ABA: Record<Aba, { titulo: string; texto: string }> = {
-  a_chamar: {
-    titulo: 'Ninguém a chamar aqui.',
-    texto: 'Todas as solicitações lidas do AGHU já estão em contato ou têm resultado. Novas solicitações entram na próxima leitura.',
-  },
-  em_contato: {
-    titulo: 'Ninguém aguardando resposta.',
-    texto: 'Quando você registrar “Em contato” para um paciente, ele aparece aqui com o prazo de resposta.',
-  },
-  sem_contato: {
-    titulo: 'Nenhum paciente sem contato.',
-    texto: 'Pacientes cujo telefone não atende ou não existe aparecem aqui com o número de tentativas.',
-  },
-  finalizados: {
-    titulo: 'Nenhum resultado registrado hoje.',
-    texto: 'Agendamentos e cancelamentos registrados hoje aparecem aqui.',
-  },
+const VAZIO_DA_ABA: Record<Aba, string> = {
+  a_chamar: 'Ninguém a chamar aqui.',
+  em_contato: 'Ninguém aguardando resposta.',
+  sem_contato: 'Nenhum paciente sem contato.',
+  finalizados: 'Nenhum resultado registrado hoje.',
 };
 
 const CORES_CRITERIO: Record<string, string> = {
@@ -522,15 +506,6 @@ const rotuloRegra = computed(() => {
   return dados.value.regra.unidade === '*' ? 'geral' : `de ${nomeUnidade(dados.value.regra.unidade)}`;
 });
 
-const notaDaAba = computed(() => {
-  const prazo = dados.value?.prazo_resposta_horas ?? 24;
-  return {
-    a_chamar: '',
-    em_contato: `O paciente tem ${prazo} horas para confirmar a data oferecida. Sem resposta, a vaga vai para o próximo da fila.`,
-    sem_contato: 'Telefone não atende ou número inválido. Tente de novo ou registre o cancelamento com o motivo.',
-    finalizados: 'Agendamentos e cancelamentos registrados hoje. Para corrigir um engano, abra o paciente e use “Desfazer este registro”.',
-  }[aba.value];
-});
 
 const indiceDeCorte = computed(() => {
   const vagas = dados.value?.vagas?.vagas;
