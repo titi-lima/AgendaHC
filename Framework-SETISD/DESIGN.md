@@ -34,33 +34,36 @@ colors:
   line-strong: "#b8c0c7"
   campo: "#8c877f"
   paper-disabled: "#e0e0e0"
-  faixa-30: "#9fbfc0"
-  faixa-60: "#5f8f90"
+  faixa-30: "#b5cbe0"
+  faixa-60: "#5a82ab"
   faixa-90: "#d98a2b"
-  faixa-90-mais: "#7a5100"
+  faixa-90-mais: "#8a4700"
 typography:
   figure-lg:
-    fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
     fontSize: "1.875rem"
-    fontWeight: 700
-    fontFeature: "'tnum' 1"
+    fontWeight: 600
   figure:
+    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
+    fontSize: "1.25rem"
+    fontWeight: 600
+  headline:
     fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 700
-    fontFeature: "'tnum' 1"
-  headline:
-    fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
+    letterSpacing: "-0.01em"
+  position:
+    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
     fontSize: "1.125rem"
-    fontWeight: 700
+    fontWeight: 600
   title:
     fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1rem"
+    fontSize: "1.125rem"
     fontWeight: 700
     lineHeight: 1.375
   section:
     fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.875rem"
+    fontSize: "1rem"
     fontWeight: 700
   body:
     fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
@@ -70,11 +73,17 @@ typography:
   label:
     fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.75rem"
-    fontWeight: 700
-  tag:
+    fontWeight: 600
+  column-head:
     fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.6875rem"
-    fontWeight: 700
+    fontWeight: 600
+    letterSpacing: "0.06em"
+    textTransform: "uppercase"
+  data:
+    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
+    fontSize: "0.8125rem"
+    fontWeight: 500
 rounded:
   sm: "2px"
   default: "4px"
