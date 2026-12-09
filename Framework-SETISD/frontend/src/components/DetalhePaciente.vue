@@ -2,37 +2,39 @@
   <div class="flex flex-col min-h-full">
     <div class="sticky top-0 z-10 bg-surface border-b border-line px-5 pt-4 pb-3">
       <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0">
-          <h2 id="detalhe-titulo" tabindex="-1" class="text-lg font-extrabold text-ink leading-snug text-balance rounded focus-visible:outline-2 focus-visible:outline-acao">{{ paciente?.nome ?? '…' }}</h2>
-          <p class="tabular flex items-center gap-1 text-xs text-ink-muted">
-            <template v-if="paciente?.prontuario">
-              Prontuário {{ paciente.prontuario }}
-              <button
-                type="button"
-                @click="copiar(paciente.prontuario, 'prontuario')"
-                :aria-label="copiado === 'prontuario' ? 'Prontuário copiado' : 'Copiar prontuário'"
-                class="inline-flex items-center gap-0.5 rounded px-1 py-0.5 font-semibold text-acao hover:bg-acao-suave"
-              >
-                <component :is="copiado === 'prontuario' ? CheckIcon : ClipboardDocumentIcon" class="h-3.5 w-3.5" aria-hidden="true" />
-                {{ copiado === 'prontuario' ? 'Copiado' : 'Copiar' }}
-              </button>
-            </template>
-            <template v-else-if="paciente">Sem prontuário no extrato</template>
-          </p>
-          <p v-if="paciente" class="text-xs text-ink-muted">
-            <template v-if="paciente.municipio">{{ paciente.municipio }}, {{ rotuloAntecedencia(paciente.antecedencia_dias) }}</template>
-            <template v-else>Município sem dado no extrato</template>
-          </p>
-        </div>
+        <h2 id="detalhe-titulo" tabindex="-1" class="min-w-0 text-lg font-bold tracking-tight text-ink leading-snug text-balance rounded focus-visible:outline-2 focus-visible:outline-acao">{{ paciente?.nome ?? '…' }}</h2>
         <button type="button" @click="emit('fechar')" class="rounded-md p-1 text-ink-muted hover:bg-surface-sunken hover:text-ink" aria-label="Fechar detalhe">
           <XMarkIcon class="h-5 w-5" />
         </button>
       </div>
-      <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
-        <span class="tabular font-extrabold text-ink">{{ posicao !== null ? `${posicao}º na fila` : 'Finalizado hoje' }}</span>
-        <MotivoChip v-if="motivo.tipo !== 'FINAL'" :motivo="motivo" />
+      <dl class="mt-2 grid grid-cols-[6.5rem_1fr] border-t border-line text-xs">
+        <dt class="border-b border-line py-1.5 text-ink-muted">Prontuário</dt>
+        <dd class="flex items-center gap-1 border-b border-line py-1.5 text-ink">
+          <template v-if="paciente?.prontuario">
+            <span class="font-mono font-semibold">{{ paciente.prontuario }}</span>
+            <button
+              type="button"
+              @click="copiar(paciente.prontuario, 'prontuario')"
+              :aria-label="copiado === 'prontuario' ? 'Prontuário copiado' : 'Copiar prontuário'"
+              class="inline-flex items-center rounded p-0.5 text-acao hover:bg-acao-suave"
+            >
+              <component :is="copiado === 'prontuario' ? CheckIcon : ClipboardDocumentIcon" class="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </template>
+          <template v-else-if="paciente">Sem prontuário no extrato</template>
+        </dd>
+        <dt class="border-b border-line py-1.5 text-ink-muted">Município</dt>
+        <dd class="border-b border-line py-1.5 text-ink">
+          <template v-if="paciente?.municipio">{{ paciente.municipio }}, {{ rotuloAntecedencia(paciente.antecedencia_dias) }}</template>
+          <template v-else-if="paciente">Sem dado no extrato</template>
+        </dd>
+        <dt class="border-b border-line py-1.5 text-ink-muted">Posição</dt>
+        <dd class="border-b border-line py-1.5 font-mono font-semibold text-ink">{{ posicao !== null ? `${posicao}º` : 'Finalizado hoje' }}</dd>
+      </dl>
+      <div v-if="motivo.tipo !== 'FINAL'" class="mt-2 flex flex-wrap items-center gap-2">
+        <MotivoChip :motivo="motivo" />
+        <span class="text-xs text-ink-muted">{{ motivo.detalhe }}</span>
       </div>
-      <p class="mt-1 text-xs text-ink-muted">{{ motivo.detalhe }}</p>
     </div>
 
     <div v-if="erroCarga && !paciente" class="p-5 text-sm" role="alert">

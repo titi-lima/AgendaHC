@@ -1,104 +1,109 @@
 <template>
-  <div class="w-full max-w-md">
-    <Card>
-      <template #header>
-        <h1 class="text-xl font-semibold text-center">Login</h1>
-      </template>
-      <form @submit.prevent="handleLogin">
-        <div class="mb-4">
-          <label class="block text-sm font-bold mb-2" for="username">
-            Usuário
-          </label>
-          <input v-model="username" class="shadow-inner appearance-none border rounded w-full py-2 px-3 leading-tight focus:outline-none focus:shadow-outline" id="username" type="text" placeholder="E.g., EBSERHNET\\user">
+  <div class="grid min-h-screen w-full lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <section class="flex flex-col justify-between bg-paper-sidebar px-10 py-10 text-white">
+      <div class="flex items-center gap-3">
+        <MarcaAgendaHC :tamanho="36" />
+        <div>
+          <p class="text-xl font-bold leading-tight">AgendaHC</p>
+          <p class="text-sm text-[#a9b8c4]">Central de Marcação de Exames</p>
         </div>
-        <div class="mb-6">
-          <label class="block text-sm font-bold mb-2" for="password">
-            Senha
-          </label>
-          <div class="relative">
-            <input v-model="password" class="shadow-inner appearance-none border rounded w-full py-2 px-3 pr-10 leading-tight focus:outline-none focus:shadow-outline" id="password" :type="passwordFieldType" placeholder="******************">
-            <button type="button" @click="togglePasswordVisibility" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500">
-              <component :is="passwordFieldType === 'password' ? EyeIcon : EyeSlashIcon" class="h-5 w-5" />
-            </button>
-          </div>
+      </div>
+      <dl class="mt-16 hidden max-w-sm border-t border-white/15 text-sm lg:block">
+        <div class="flex justify-between gap-4 border-b border-white/15 py-3">
+          <dt class="text-[#a9b8c4]">Hospital</dt>
+          <dd class="text-right font-medium">Hospital das Clínicas da UFPE</dd>
         </div>
-        <div class="mb-6">
-          <label class="flex items-center">
-            <input type="checkbox" v-model="rememberMe" class="form-checkbox h-5 w-5 text-orange-600">
-            <span class="ml-2 text-sm">Lembrar de mim</span>
-          </label>
+        <div class="flex justify-between gap-4 border-b border-white/15 py-3">
+          <dt class="text-[#a9b8c4]">Fonte das solicitações</dt>
+          <dd class="text-right font-medium">AGHU</dd>
         </div>
-        <div class="flex items-center justify-center space-x-4">
-          <Button type="button" variant="secondary" @click="clearForm" class="w-1/2 bg-gray-500 hover:bg-gray-600">
-            <template #icon>
-              <XCircleIcon class="h-5 w-5" />
-            </template>
-            Limpar
-          </Button>
-          <Button type="submit" variant="primary" :disabled="loading" class="w-1/2">
-            <template #icon>
-              <ArrowRightOnRectangleIcon class="h-5 w-5" />
-            </template>
-            Entrar
-          </Button>
+        <div class="flex justify-between gap-4 border-b border-white/15 py-3">
+          <dt class="text-[#a9b8c4]">Versão</dt>
+          <dd class="text-right font-mono font-medium">{{ APP_VERSION }}</dd>
         </div>
-      </form>
-    </Card>
-    <div v-if="error" class="mt-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-      <strong class="font-bold">Erro: </strong>
-      <span class="block sm:inline">{{ error }}</span>
-    </div>
+      </dl>
+      <p class="mt-10 text-xs text-[#8a9cab]">{{ DEPARTMENT_NAME }}</p>
+    </section>
 
-    <!-- Rodapé de Versão -->
-    <div class="mt-6 text-center text-xs text-gray-400 space-y-1">
-      <p class="font-semibold text-gray-300">{{ HOSPITAL_NAME }}</p>
-      <p class="text-gray-400">{{ DEPARTMENT_NAME }} | Versão {{ APP_VERSION }}</p>
-    </div>
+    <section class="flex items-center justify-center bg-surface px-6 py-12">
+      <form @submit.prevent="entrar" class="w-full max-w-sm space-y-5" novalidate>
+        <h1 class="text-2xl font-bold tracking-tight text-ink">Entrar</h1>
+        <label class="block">
+          <span class="text-sm font-semibold text-ink">Usuário de rede</span>
+          <input
+            v-model="usuario"
+            autocomplete="username"
+            required
+            type="text"
+            class="mt-1.5 block w-full rounded-md border border-campo bg-surface px-3 py-2.5 text-ink focus:border-acao focus:outline-none focus:ring-2 focus:ring-acao/25"
+          />
+        </label>
+        <label class="block">
+          <span class="text-sm font-semibold text-ink">Senha</span>
+          <span class="relative mt-1.5 block">
+            <input
+              v-model="senha"
+              autocomplete="current-password"
+              required
+              :type="senhaVisivel ? 'text' : 'password'"
+              class="block w-full rounded-md border border-campo bg-surface px-3 py-2.5 pr-11 text-ink focus:border-acao focus:outline-none focus:ring-2 focus:ring-acao/25"
+            />
+            <button
+              type="button"
+              @click="senhaVisivel = !senhaVisivel"
+              :aria-label="senhaVisivel ? 'Esconder senha' : 'Mostrar senha'"
+              class="absolute inset-y-0 right-0 flex items-center px-3 text-ink-muted hover:text-ink"
+            >
+              <component :is="senhaVisivel ? EyeSlashIcon : EyeIcon" class="h-5 w-5" aria-hidden="true" />
+            </button>
+          </span>
+        </label>
+        <label class="flex items-center gap-2 text-sm text-ink">
+          <input v-model="lembrar" type="checkbox" class="h-4 w-4 accent-[var(--color-acao)]" />
+          Manter conectado neste computador
+        </label>
+        <p v-if="erro" class="rounded-md bg-separar-bg px-3 py-2 text-sm font-semibold text-separar-ink" role="alert">{{ erro }}</p>
+        <button
+          type="submit"
+          :disabled="carregando || !usuario || !senha"
+          class="w-full rounded-md bg-acao px-4 py-2.5 font-semibold text-white hover:bg-acao-hover disabled:opacity-60"
+        >
+          {{ carregando ? 'Entrando…' : 'Entrar' }}
+        </button>
+      </form>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { EyeIcon, EyeSlashIcon } from '@heroicons/vue/20/solid';
 import { useAuthStore } from '../stores/auth';
-import Card from '../components/Card.vue';
-import Button from '../components/Button.vue';
-import { ArrowRightOnRectangleIcon, EyeIcon, EyeSlashIcon, XCircleIcon } from '@heroicons/vue/24/outline';
-import { APP_VERSION, HOSPITAL_NAME, DEPARTMENT_NAME } from '../config/version';
+import MarcaAgendaHC from '../components/MarcaAgendaHC.vue';
+import { APP_VERSION, DEPARTMENT_NAME } from '../config/version';
 
-const username = ref('');
-const password = ref('');
-const rememberMe = ref(false);
-const error = ref('');
-const loading = ref(false);
-const passwordVisible = ref(false);
+const usuario = ref('');
+const senha = ref('');
+const lembrar = ref(false);
+const senhaVisivel = ref(false);
+const erro = ref('');
+const carregando = ref(false);
 
 const router = useRouter();
 const authStore = useAuthStore();
 
-const passwordFieldType = computed(() => passwordVisible.value ? 'text' : 'password');
-
-const togglePasswordVisibility = () => {
-  passwordVisible.value = !passwordVisible.value;
-};
-
-const clearForm = () => {
-  username.value = '';
-  password.value = '';
-  rememberMe.value = false;
-  error.value = '';
-};
-
-const handleLogin = async () => {
-  loading.value = true;
-  error.value = '';
+async function entrar() {
+  carregando.value = true;
+  erro.value = '';
   try {
-    await authStore.login(username.value, password.value, rememberMe.value);
-    await router.push('/');
+    await authStore.login(usuario.value, senha.value, lembrar.value);
+    await router.push(authStore.rotaInicial());
   } catch (e: any) {
-    error.value = e.response?.data?.detail || e.message || 'An unknown error occurred';
+    const detalhe = e?.response?.data?.detail;
+    erro.value = e?.response?.status === 401 ? 'Usuário ou senha incorretos.' : detalhe || 'Não foi possível entrar. Tente de novo.';
   } finally {
-    loading.value = false;
+    carregando.value = false;
   }
-};
+}
 </script>

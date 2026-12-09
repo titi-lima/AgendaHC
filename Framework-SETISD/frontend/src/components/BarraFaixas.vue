@@ -18,10 +18,10 @@
 
 <script lang="ts">
 export const FAIXAS = [
-  { rotulo: 'até 30 dias', cor: '#9fbfc0' },
-  { rotulo: '31 a 60 dias', cor: '#5f8f90' },
+  { rotulo: 'até 30 dias', cor: '#b5cbe0' },
+  { rotulo: '31 a 60 dias', cor: '#5a82ab' },
   { rotulo: '61 a 90 dias', cor: '#d98a2b' },
-  { rotulo: 'mais de 90 dias', cor: '#7a5100' },
+  { rotulo: 'mais de 90 dias', cor: '#8a4700' },
 ];
 </script>
 

@@ -2,32 +2,36 @@
 name: AgendaHC
 description: Fila de marcação explicável da Central de Marcação do HC-UFPE, sobre o Framework SETISD.
 colors:
-  acao: "#3d6d6e"
-  acao-hover: "#335c5d"
-  acao-suave: "#e4eeee"
-  lista-ink: "#2c5c5d"
-  lista-bg: "#dfecec"
-  espera-ink: "#7a5100"
-  espera-bg: "#fbefd4"
-  chegada-ink: "#5d5851"
-  chegada-bg: "#ecebe6"
+  acao: "#1e56a0"
+  acao-hover: "#184887"
+  acao-suave: "#e3ecf7"
+  lista-ink: "#0f5959"
+  lista-bg: "#dcecec"
+  espera-ink: "#7a4500"
+  espera-bg: "#fbedd5"
+  chegada-ink: "#56616b"
+  chegada-bg: "#e9edf0"
   separar-ink: "#a33811"
   separar-bg: "#fbe4d9"
   ordem-ink: "#574887"
   ordem-bg: "#ebe7f5"
-  agrupar-ink: "#22627a"
+  agrupar-ink: "#1d5f7a"
   agrupar-bg: "#dff0f6"
-  ok-ink: "#2f6b49"
+  ok-ink: "#23663f"
   ok-bg: "#dff1e6"
-  paper-bg: "#f4f3ef"
-  paper-sidebar: "#33312e"
-  paper-active-link: "#4a4743"
+  paper-bg: "#eef1f3"
+  paper-sidebar: "#12222e"
+  paper-active-link: "#1f3445"
+  acima: "#b55a00"
+  acima-ink: "#8a4700"
+  faixa: "#eef1f3"
+  faixa-ref: "#cddcea"
   surface: "#ffffff"
-  surface-sunken: "#faf9f6"
-  ink: "#2b2925"
-  ink-muted: "#6b665f"
-  line: "#e3e0d8"
-  line-strong: "#d3cfc5"
+  surface-sunken: "#f6f8f9"
+  ink: "#14181c"
+  ink-muted: "#56616b"
+  line: "#dde2e6"
+  line-strong: "#b8c0c7"
   campo: "#8c877f"
   paper-disabled: "#e0e0e0"
   faixa-30: "#9fbfc0"
@@ -36,39 +40,39 @@ colors:
   faixa-90-mais: "#7a5100"
 typography:
   figure-lg:
-    fontFamily: "Nunito, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.875rem"
-    fontWeight: 800
+    fontWeight: 700
     fontFeature: "'tnum' 1"
   figure:
-    fontFamily: "Nunito, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.25rem"
-    fontWeight: 800
+    fontWeight: 700
     fontFeature: "'tnum' 1"
   headline:
-    fontFamily: "Nunito, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 700
   title:
-    fontFamily: "Nunito, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1.375
   section:
-    fontFamily: "Nunito, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
-    fontWeight: 800
+    fontWeight: 700
   body:
-    fontFamily: "Nunito, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.43
   label:
-    fontFamily: "Nunito, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 700
   tag:
-    fontFamily: "Nunito, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.6875rem"
     fontWeight: 700
 rounded:
@@ -165,25 +169,26 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Annotated Queue"**
+**Creative North Star: "O laudo da fila"**
 
-AgendaHC is a working instrument for a marcador at a desk through a whole shift. It keeps the Framework SETISD shell the hospital already knows: warm paper ground, charcoal sidebar with the version in its footer, Nunito everywhere. The new parts are a deep teal action color and a small set of paired ink-on-tint colors, each tied to exactly one reason or state. Every row is a patient. The reason for the row's position is printed on it as a chip, and the color comes from that reason, not from decoration.
+AgendaHC reads like a lab report (laudo) laid over a working queue. The Framework SETISD skeleton stays (sidebar shell, version in the sidebar footer, pt-BR), but the look is no longer the framework's: a deep ink-blue rail, a cool clinical gray ground instead of warm paper, IBM Plex Sans for words and IBM Plex Mono for every number a person compares. Structure comes from hairline rules and uppercase column heads, the way a laudo is ruled, not from cards.
 
-Density is high and flat. Rows are divided by hairlines, and containers are white panels on paper with a 1px ring. Shadows are almost absent. Numbers that people compare (position, prontuário, days, counts) always use tabular figures. Motion has one job, which is to make a re-rank legible: rows slide to their new place and keep their identity.
+The signature move is the reference range. A laudo prints each result next to its reference interval and flags what falls outside it; the queue prints each patient's wait next to the unit's limit as a small range bar, and flags ACIMA when the wait is over. The detail panel opens with a laudo-style identification block (prontuário, município, posição) in ruled rows.
 
 **Key Characteristics:**
-- Framework SETISD shell evolved, not replaced: paper ground, charcoal sidebar, version footer.
-- One action color (teal) for buttons, links, focus, caret, selection and the selected row.
+- Ink-blue rail (#12222e) with the white active item; cool gray ground; white work surfaces.
+- One action color (laudo blue, acao) for buttons, links, focus and selection.
+- Plex Sans for text, Plex Mono for positions, prontuários, dates, days and counts.
+- The reference-range bar and the ACIMA flag in the Espera column.
 - Ink-on-tint pairs as the semantic vocabulary, always with an icon and a text label.
-- Hairline-divided dense tables, tabular figures, no cards inside cards.
 - In-place re-rank motion with a persistent "subiu N" mark.
 
 ## Colors
 
-Warm neutrals carry the structure. Color appears only as a teal action signal and as paired semantic chips.
+Cool neutrals carry the structure. Color appears only as the laudo-blue action signal, the reference range and paired semantic chips.
 
 ### Primary
-- **Ação Teal** (acao): every primary button, text link, focus outline, input caret and accent, and the refresh control. Hover deepens to acao-hover. The pale tint acao-suave fills the selected queue row and text selection.
+- **Ação Laudo Blue** (acao): every primary button, text link, focus outline, the active tab underline and the refresh control. Hover deepens to acao-hover. The pale tint acao-suave fills the selected queue row.
 
 ### Semantic pairs (ink on tint)
 Each pair is used as dark text and icon on a light tint of the same hue. Every pair reaches at least 5.3:1.
@@ -198,13 +203,16 @@ Each pair is used as dark text and icon on a light tint of the same hue. Every p
 ### Wait-band ramp
 - **Faixas** (faixa-30, faixa-60, faixa-90, then faixa-90-mais, the dark waiting amber, for more than 90 days): the stacked wait-distribution bar and its legend in Painel. These values are inline in the bar component, not theme variables.
 
+### Reference range
+- **Faixa** (faixa) is the bar track and **Faixa Ref** (faixa-ref) the shaded reference zone, from zero to the unit limit, on a scale of 1.5 times the limit.
+- **Acima** (acima, acima-ink): the marker, the day count and the ACIMA flag when a wait is over the limit. It belongs to the waiting family, never to errors.
+
 ### Neutral
-- **Paper** (paper-bg): app ground, the unit rail, and the queue's toolbar and sticky header.
-- **Charcoal Sidebar** (paper-sidebar), with paper-active-link marking the active nav item.
-- **Surface White** (surface): table rows, the detail panel, the top bar and section panels. **Sunken** (surface-sunken) is used for row hover, table heads in Painel/Regras, and the rule list.
-- **Ink** (ink, 13:1 on paper) for primary text. **Ink Muted** (ink-muted, at least 5.1:1) for secondary text, column heads and units.
-- **Line** (line) for hairlines and rings. **Line Strong** (line-strong) for the scrollbar thumb and quiet dividers. **Campo** (campo, 3.5:1 on white) for input, select and secondary-button borders, so form fields meet the 3:1 non-text contrast minimum.
-- **Disabled** (paper-disabled) is the fill for disabled primary buttons.
+- **Ground** (paper-bg, cool gray #eef1f3): app ground, the unit rail and the queue toolbar. Warm cream is retired on purpose.
+- **Ink-blue Rail** (paper-sidebar), with paper-active-link for hover; the active item is solid white with rail-colored text.
+- **Surface White** (surface): rows, the detail panel, the top bar, section panels and the login form side. **Sunken** (surface-sunken) for row hover and table heads.
+- **Ink** (ink) for primary text. **Ink Muted** (ink-muted, cool gray, at least 5.5:1 on white) for secondary text, column heads and units.
+- **Line** (line) for hairlines and rings. **Line Strong** (line-strong) for quiet dividers. **Campo** (campo) for input borders, at least 3:1 against white.
 
 ### Named Rules
 **The Reason Owns the Color Rule.** A hue appears only because a reason or state named in text sits next to it. No color is decorative, and no chip or tag ships without its icon and label.
@@ -213,28 +221,29 @@ Each pair is used as dark text and icon on a light tint of the same hue. Every p
 
 **The Vermilion Is Trouble Rule.** On chips, tags, text and alerts, vermilion means a conflict between exams or a failure that needs action, and never priority or waiting.
 
-**The One Teal Action Rule.** Acao is the only action color. Lista teal is a reason, not a button.
+**The One Action Color Rule.** Acao (laudo blue) is the only action color. Lista teal is a reason, not a button.
 
 ## Typography
 
-**Font:** Nunito (loaded at 400, 600, 700 and 800), falling back to ui-sans-serif and system-ui.
+**Fonts:** IBM Plex Sans (400, 500, 600, 700) for text and IBM Plex Mono (500, 600) for data, both from Google Fonts, falling back to system sans and monospace.
 
-**Character:** One rounded humanist sans used at every level. Hierarchy comes from weight (800 for figures and names, 700 for labels) more than size. The steps are 10 / 11 / 12 / 14 / 16 / 18 / 20 / 30px.
+**Character:** Plex is institutional and exact, with clear numerals; it separates AgendaHC from the rounded Nunito every other framework app keeps. Mono is not a costume here: it is used only where a laudo would print a value.
 
 ### Hierarchy
-- **Figure large** (800, 30px, tabular): Painel totals.
-- **Figure** (800, 20px, tabular): the four-figure summary strip above the queue. Each figure takes the color of the reason it counts.
-- **Headline** (700, 18px): the page title in the top bar.
-- **Title** (800, 16px, 1.375): patient name in the detail panel, the rule name in Regras, and the queue position number.
-- **Section** (800, 14px): panel headings in Painel and Regras.
-- **Body** (400 to 700, 14px): table cells. Patient names are 700 and exam names 600 when they belong to the current unit.
-- **Label** (700, 12px): column heads, detail-panel section heads, form labels and reason chips. Sentence case with normal tracking.
-- **Tag** (700, 12px): status tags, combination alerts and the "subiu N" mark. 12px is the floor everywhere, including the sidebar footer and help notes.
+- **Figure large** (Mono 600, 30px): Painel totals.
+- **Figure** (Mono 600, 20px): the summary strip above the queue.
+- **Headline** (Sans 700, 20px, tight tracking): page title in the top bar, login heading.
+- **Position** (Mono 600, 18px): queue position number.
+- **Title** (Sans 700, 18px): patient name in the detail panel.
+- **Section** (Sans 700, 16px): panel headings.
+- **Body** (Sans 400 to 600, 14px): table cells; patient names 600.
+- **Column head** (Sans 600, 11px, uppercase, 0.06em tracking): every table head, like the ruled columns of a laudo. This is the only uppercase in the product.
+- **Data** (Mono 500/600, 12 to 14px): prontuários, request numbers, dates, day counts, version.
 
 ### Named Rules
-**The Tabular Figures Rule.** Positions, prontuários, request codes, dates, day counts and every count use the `tabular` utility (tnum), so columns line up.
+**The Value Is Mono Rule.** Anything a person compares or copies (position, prontuário, solicitação, dates, days, counts, version) is set in Plex Mono. Words never are.
 
-**The Sentence Case Rule.** Labels and headings are sentence case pt-BR at normal tracking. The build has no uppercase or letter-spaced labels.
+**The One Uppercase Rule.** Table column heads are the only uppercase text. No eyebrows, kickers or uppercase labels above headings.
 
 ## Layout
 

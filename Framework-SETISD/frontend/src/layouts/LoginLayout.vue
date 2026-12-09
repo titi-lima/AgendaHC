@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-paper-sidebar">
+  <div class="min-h-screen bg-paper-bg">
     <router-view />
   </div>
 </template>

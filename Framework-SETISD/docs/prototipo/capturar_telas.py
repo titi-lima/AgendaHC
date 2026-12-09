@@ -27,6 +27,8 @@ with sync_playwright() as p:
     contexto = navegador.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2, locale="pt-BR")
     pagina = contexto.new_page()
     pagina.goto(f"{BASE}/login")
+    pagina.wait_for_selector("text=Usuário de rede")
+    captura(pagina, "00-login")
     pagina.fill("input[type=text]", "admin")
     pagina.fill("input[type=password]", "admin")
     pagina.click("button[type=submit]")
@@ -125,6 +127,10 @@ with sync_playwright() as p:
     captura(pagina, "07-regras")
     pagina.locator("main").evaluate("el => el.scrollTo(0, el.scrollHeight)")
     captura(pagina, "08-regras-listas")
+
+    pagina.goto(f"{BASE}/configuracoes")
+    pagina.wait_for_selector("text=O que cada perfil pode fazer")
+    captura(pagina, "14-usuarios-perfis")
 
     pagina.set_viewport_size({"width": 1366, "height": 768})
     pagina.goto(f"{BASE}/fila?aba=em_contato")

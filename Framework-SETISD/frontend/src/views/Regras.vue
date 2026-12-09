@@ -17,7 +17,7 @@
 
       <section id="sec-criterios" class="rounded-lg bg-surface ring-1 ring-line overflow-hidden scroll-mt-4">
         <div class="px-5 pt-4 pb-3 border-b border-line">
-          <h2 class="text-base font-extrabold text-ink">Ordem dos critérios por unidade e por exame</h2>
+          <h2 class="text-base font-bold text-ink">Ordem dos critérios por unidade e por exame</h2>
         </div>
         <div class="grid md:grid-cols-[17rem_1fr]">
           <div class="border-r border-line bg-surface-sunken py-2 max-h-[30rem] overflow-y-auto">
@@ -71,7 +71,7 @@
           <form v-if="edicao" @submit.prevent="salvar" class="p-5">
            <fieldset :disabled="!podeEditar" class="space-y-4">
             <div class="flex flex-wrap items-baseline gap-x-3">
-              <h3 class="text-sm font-extrabold text-ink">{{ edicao.unidade === '*' ? 'Regra padrão' : nomeDaRegra(edicao) }}</h3>
+              <h3 class="text-sm font-bold text-ink">{{ edicao.unidade === '*' ? 'Regra padrão' : nomeDaRegra(edicao) }}</h3>
               <span class="text-xs text-ink-muted">
                 versão {{ edicao.versao }}
                 <template v-if="ehRegraDeExame(edicao.unidade)">, vale com o filtro deste exame</template>
@@ -82,7 +82,7 @@
 
             <ol class="space-y-1.5 max-w-lg">
               <li v-for="(c, i) in edicao.criterios" :key="c" class="flex items-center gap-3 rounded-md bg-surface ring-1 ring-line px-3 py-2">
-                <span class="tabular w-5 text-sm font-extrabold text-ink">{{ i + 1 }}</span>
+                <span class="tabular w-5 text-sm font-bold text-ink">{{ i + 1 }}</span>
                 <span class="flex-1 text-sm font-semibold text-ink">
                   {{ c === 'ESPERA_LIMITE' ? `Espera > ${edicao.espera_limite_dias} dias` : ROTULO_CRITERIO[c] }}
                 </span>
@@ -145,7 +145,7 @@
       <section id="sec-lista" class="rounded-lg bg-surface ring-1 ring-line overflow-hidden scroll-mt-4">
         <div class="px-5 pt-4 pb-3 flex flex-wrap items-baseline justify-between gap-3">
           <div>
-            <h2 class="text-base font-extrabold text-ink">Lista de prioridade</h2>
+            <h2 class="text-base font-bold text-ink">Lista de prioridade</h2>
           </div>
           <button
             v-if="!lote.aberto && authStore.pode('prioridade.editar')"
@@ -224,7 +224,7 @@
             <tr v-for="p in dados.prioritarios" :key="p.id" class="border-b border-line last:border-0">
               <td class="pl-5 pr-2 py-2.5">
                 <p class="font-semibold text-ink">{{ p.nome ?? 'Sem solicitação no extrato atual' }}</p>
-                <p class="tabular text-xs text-ink-muted">Prontuário {{ p.prontuario }}</p>
+                <p class="text-xs text-ink-muted">Prontuário <span class="font-mono">{{ p.prontuario }}</span></p>
               </td>
               <td class="px-2 py-2.5 font-bold text-lista-ink">{{ p.area }}</td>
               <td class="px-2 py-2.5 text-ink">{{ p.motivo }}</td>
@@ -254,7 +254,7 @@
       <section id="sec-preparo" class="rounded-lg bg-surface ring-1 ring-line overflow-hidden scroll-mt-4">
         <div class="px-5 pt-4 pb-3 flex flex-wrap items-baseline justify-between gap-3">
           <div>
-            <h2 class="text-base font-extrabold text-ink">Preparo por exame</h2>
+            <h2 class="text-base font-bold text-ink">Preparo por exame</h2>
           </div>
           <label v-if="podeEditar" class="flex items-center gap-2 text-xs font-bold text-ink-muted">
             Adicionar para
@@ -305,7 +305,7 @@
 
       <section id="sec-municipios" class="rounded-lg bg-surface ring-1 ring-line overflow-hidden scroll-mt-4">
         <div class="px-5 pt-4 pb-3">
-          <h2 class="text-base font-extrabold text-ink">Antecedência por município</h2>
+          <h2 class="text-base font-bold text-ink">Antecedência por município</h2>
         </div>
         <table class="w-full text-sm">
           <thead class="text-left text-xs font-bold text-ink-muted border-y border-line bg-surface-sunken whitespace-nowrap">
@@ -347,7 +347,7 @@
 
       <section id="sec-combinacoes" class="rounded-lg bg-surface ring-1 ring-line overflow-hidden scroll-mt-4">
         <div class="px-5 pt-4 pb-3">
-          <h2 class="flex items-center gap-2 text-base font-extrabold text-ink">Combinações de exames <span class="rounded bg-chegada-bg px-1.5 py-px text-xs font-bold text-chegada-ink">exemplo</span></h2>
+          <h2 class="flex items-center gap-2 text-base font-bold text-ink">Combinações de exames <span class="rounded bg-chegada-bg px-1.5 py-px text-xs font-bold text-chegada-ink">exemplo</span></h2>
         </div>
         <table class="w-full text-sm">
           <thead class="text-left text-xs font-bold text-ink-muted border-y border-line bg-surface-sunken whitespace-nowrap">
@@ -369,7 +369,7 @@
 
       <section id="sec-historico" class="rounded-lg bg-surface ring-1 ring-line overflow-hidden scroll-mt-4">
         <div class="px-5 pt-4 pb-3">
-          <h2 class="text-base font-extrabold text-ink">Histórico de alterações</h2>
+          <h2 class="text-base font-bold text-ink">Histórico de alterações</h2>
         </div>
         <table v-if="auditoria.length" class="w-full text-sm">
           <thead class="text-left text-xs font-bold text-ink-muted border-y border-line bg-surface-sunken whitespace-nowrap">

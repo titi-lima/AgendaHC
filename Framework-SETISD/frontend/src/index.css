@@ -1,35 +1,40 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-family-sans: 'Nunito', sans-serif;
-  --font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-family-sans: 'IBM Plex Sans', sans-serif;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-  --color-paper-bg: #f4f3ef;
-  --color-paper-text: #66615b;
-  --color-paper-sidebar: #33312e;
-  --color-paper-active-link: #4a4743; /* Light Gray for active link */
+  --color-paper-bg: #eef1f3;
+  --color-paper-text: #56616b;
+  --color-paper-sidebar: #12222e;
+  --color-paper-active-link: #1f3445;
 
-  --color-ink: #2b2925;
-  --color-ink-muted: #6b665f;
-  --color-line: #e3e0d8;
-  --color-line-strong: #d3cfc5;
-  --color-campo: #8c877f;
+  --color-ink: #14181c;
+  --color-ink-muted: #56616b;
+  --color-line: #dde2e6;
+  --color-line-strong: #b8c0c7;
+  --color-campo: #8a959e;
   --color-surface: #ffffff;
-  --color-surface-sunken: #faf9f6;
-  --color-acao: #3d6d6e;
-  --color-acao-hover: #335c5d;
-  --color-acao-suave: #e4eeee;
-  --color-lista-ink: #2c5c5d;
-  --color-lista-bg: #dfecec;
-  --color-espera-ink: #7a5100;
-  --color-espera-bg: #fbefd4;
-  --color-chegada-ink: #5d5851;
-  --color-chegada-bg: #ecebe6;
+  --color-surface-sunken: #f6f8f9;
+  --color-acao: #1e56a0;
+  --color-acao-hover: #184887;
+  --color-acao-suave: #e3ecf7;
+  --color-lista-ink: #0f5959;
+  --color-lista-bg: #dcecec;
+  --color-espera-ink: #7a4500;
+  --color-espera-bg: #fbedd5;
+  --color-chegada-ink: #56616b;
+  --color-chegada-bg: #e9edf0;
+  --color-acima: #b55a00;
+  --color-acima-ink: #8a4700;
+  --color-faixa: #eef1f3;
+  --color-faixa-ref: #cddcea;
   --color-separar-ink: #a33811;
   --color-separar-bg: #fbe4d9;
-  --color-agrupar-ink: #22627a;
+  --color-agrupar-ink: #1d5f7a;
   --color-agrupar-bg: #dff0f6;
-  --color-ok-ink: #2f6b49;
+  --color-ok-ink: #23663f;
   --color-ok-bg: #dff1e6;
   --color-ordem-ink: #574887;
   --color-ordem-bg: #ebe7f5;
@@ -179,4 +184,23 @@
   .animate-spin {
     animation: none;
   }
+}
+
+@layer base {
+  thead th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  ::selection {
+    background: #cddcea;
+    color: #14181c;
+  }
+}
+
+.nav-ativo {
+  background: #ffffff;
+  color: var(--color-paper-sidebar) !important;
+  font-weight: 600;
 }

@@ -9,7 +9,7 @@
     <template v-else-if="dados">
       <section class="rounded-lg bg-surface ring-1 ring-line overflow-hidden" aria-labelledby="titulo-usuarios">
         <div class="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3">
-          <h2 id="titulo-usuarios" class="text-base font-extrabold text-ink">Usuários</h2>
+          <h2 id="titulo-usuarios" class="text-base font-bold text-ink">Usuários</h2>
           <button
             v-if="!novo.aberto"
             type="button"
@@ -89,7 +89,7 @@
       </section>
 
       <section class="rounded-lg bg-surface ring-1 ring-line overflow-hidden" aria-labelledby="titulo-perfis">
-        <h2 id="titulo-perfis" class="px-5 pt-4 pb-3 text-base font-extrabold text-ink">O que cada perfil pode fazer</h2>
+        <h2 id="titulo-perfis" class="px-5 pt-4 pb-3 text-base font-bold text-ink">O que cada perfil pode fazer</h2>
         <table class="w-full text-sm">
           <thead class="text-left text-xs font-bold text-ink-muted border-y border-line bg-surface-sunken">
             <tr>

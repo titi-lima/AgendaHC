@@ -46,27 +46,27 @@
 
     <template v-else-if="dados">
       <section class="rounded-lg bg-surface ring-1 ring-line p-5" aria-labelledby="titulo-visao-geral">
-        <h2 id="titulo-visao-geral" class="text-base font-extrabold text-ink mb-3">Visão geral</h2>
+        <h2 id="titulo-visao-geral" class="text-base font-bold text-ink mb-3">Visão geral</h2>
         <dl class="flex flex-wrap gap-x-10 gap-y-3">
           <div>
             <dt class="text-xs font-bold text-ink-muted">Exames pendentes</dt>
-            <dd class="tabular text-3xl font-extrabold text-ink">{{ dados.totais.pendentes }}</dd>
+            <dd class="font-mono text-3xl font-semibold text-ink">{{ dados.totais.pendentes }}</dd>
           </div>
           <div>
             <dt class="text-xs font-bold text-ink-muted">Acima do limite de espera da unidade</dt>
-            <dd class="tabular text-3xl font-extrabold text-espera-ink">
+            <dd class="font-mono text-3xl font-semibold text-espera-ink">
               {{ dados.totais.acima_limite }}
               <span class="text-base font-bold text-ink-muted">({{ pct(dados.totais.acima_limite, dados.totais.pendentes) }})</span>
             </dd>
           </div>
           <div>
             <dt class="text-xs font-bold text-ink-muted">Agendados no AgendaHC</dt>
-            <dd class="tabular text-3xl font-extrabold text-ok-ink">{{ dados.totais.agendados }}</dd>
+            <dd class="font-mono text-3xl font-semibold text-ok-ink">{{ dados.totais.agendados }}</dd>
             <dd class="tabular text-xs text-ink-muted">{{ dados.totais.cancelados }} {{ dados.totais.cancelados === 1 ? 'cancelado' : 'cancelados' }}</dd>
           </div>
           <div>
             <dt class="text-xs font-bold text-ink-muted">Do pedido até a data marcada</dt>
-            <dd v-if="dados.totais.dias_ate_data_marcada !== null" class="tabular text-3xl font-extrabold text-ink">
+            <dd v-if="dados.totais.dias_ate_data_marcada !== null" class="font-mono text-3xl font-semibold text-ink">
               {{ dados.totais.dias_ate_data_marcada }} <span class="text-base font-bold text-ink-muted">dias</span>
             </dd>
             <dd v-else class="pt-2 text-sm text-ink-muted">nenhum agendamento ainda</dd>
@@ -88,12 +88,12 @@
 
       <div class="grid gap-6 lg:grid-cols-2">
         <section class="rounded-lg bg-surface ring-1 ring-line p-5" aria-labelledby="titulo-prioridade">
-          <h2 id="titulo-prioridade" class="text-base font-extrabold text-ink">Espera da lista de prioridade</h2>
+          <h2 id="titulo-prioridade" class="text-base font-bold text-ink">Espera da lista de prioridade</h2>
           <dl class="mt-4 grid grid-cols-2 divide-x divide-line">
             <div class="pr-5">
               <dt class="text-xs font-bold text-lista-ink">Na lista de prioridade</dt>
               <dd class="mt-1 flex items-baseline gap-1.5">
-                <span class="tabular text-3xl font-extrabold text-lista-ink">{{ dados.prioridade.lista.espera_mediana }}</span>
+                <span class="font-mono text-3xl font-semibold text-lista-ink">{{ dados.prioridade.lista.espera_mediana }}</span>
                 <span class="text-sm text-ink-muted">dias</span>
               </dd>
               <dd class="tabular text-xs text-ink-muted">{{ dados.prioridade.lista.pacientes }} pacientes ({{ dados.prioridade.lista.exames }} exames)</dd>
@@ -101,7 +101,7 @@
             <div class="pl-5">
               <dt class="text-xs font-bold text-ink-muted">Demais pacientes</dt>
               <dd class="mt-1 flex items-baseline gap-1.5">
-                <span class="tabular text-3xl font-extrabold text-ink">{{ dados.prioridade.demais.espera_mediana }}</span>
+                <span class="font-mono text-3xl font-semibold text-ink">{{ dados.prioridade.demais.espera_mediana }}</span>
                 <span class="text-sm text-ink-muted">dias</span>
               </dd>
               <dd class="tabular text-xs text-ink-muted">{{ dados.prioridade.demais.pacientes }} pacientes ({{ dados.prioridade.demais.exames }} exames)</dd>
@@ -110,19 +110,19 @@
         </section>
 
         <section class="rounded-lg bg-surface ring-1 ring-line p-5" aria-labelledby="titulo-contato">
-          <h2 id="titulo-contato" class="text-base font-extrabold text-ink">Contato com pacientes</h2>
+          <h2 id="titulo-contato" class="text-base font-bold text-ink">Contato com pacientes</h2>
           <dl class="mt-4 grid grid-cols-3 gap-4">
             <div>
               <dt class="text-xs font-bold text-ink-muted">Aguardando resposta</dt>
-              <dd class="tabular text-3xl font-extrabold text-ink">{{ dados.contato.em_contato }}</dd>
+              <dd class="font-mono text-3xl font-semibold text-ink">{{ dados.contato.em_contato }}</dd>
             </div>
             <div>
               <dt class="text-xs font-bold text-ink-muted">Sem resposta há mais de 24h</dt>
-              <dd class="tabular text-3xl font-extrabold" :class="dados.contato.prazo_vencido ? 'text-separar-ink' : 'text-ink'">{{ dados.contato.prazo_vencido }}</dd>
+              <dd class="font-mono text-3xl font-semibold" :class="dados.contato.prazo_vencido ? 'text-separar-ink' : 'text-ink'">{{ dados.contato.prazo_vencido }}</dd>
             </div>
             <div>
               <dt class="text-xs font-bold text-ink-muted">Sem contato</dt>
-              <dd class="tabular text-3xl font-extrabold text-ink">{{ dados.contato.sem_contato }}</dd>
+              <dd class="font-mono text-3xl font-semibold text-ink">{{ dados.contato.sem_contato }}</dd>
             </div>
           </dl>
           <router-link
@@ -135,7 +135,7 @@
       </div>
 
       <section class="rounded-lg bg-surface ring-1 ring-line overflow-hidden">
-        <h2 class="px-5 pt-4 pb-3 text-base font-extrabold text-ink">Demanda por unidade</h2>
+        <h2 class="px-5 pt-4 pb-3 text-base font-bold text-ink">Demanda por unidade</h2>
         <table class="w-full text-sm">
           <thead class="text-left text-xs font-bold text-ink-muted border-y border-line bg-surface-sunken whitespace-nowrap">
             <tr>

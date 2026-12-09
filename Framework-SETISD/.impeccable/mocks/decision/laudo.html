@@ -1,0 +1,41 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>AgendaHC laudo</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{width:1440px;height:900px;overflow:hidden;font:14px/1.4 'IBM Plex Sans',sans-serif;color:#14181c;background:#eef1f3;display:flex}
+.rail{width:224px;background:#12222e;color:#c9d3db;padding:20px 12px;display:flex;flex-direction:column}
+.marca{display:flex;gap:10px;align-items:center;padding:0 8px 22px;color:#fff}.marca b{font-size:18px;font-weight:700;letter-spacing:-.01em}.marca small{display:block;font-size:11px;color:#9fb0bd;font-weight:500}
+.rail a{display:block;padding:9px 10px;border-radius:4px;font-weight:500;color:#c9d3db;text-decoration:none}.rail a.on{background:#fff;color:#12222e;font-weight:600}
+.rodape{margin-top:auto;border-top:1px solid #2a3b48;padding:10px 8px 0;font-size:11px;color:#8597a5}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{height:56px;background:#fff;border-bottom:1px solid #d9dee2;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+header h1{font-size:19px;font-weight:700;letter-spacing:-.01em}.quem{font-size:12px;color:#5b6670;text-align:right}.quem b{display:block;color:#14181c;font-size:13px}
+.barra{background:#fff;border-bottom:1px solid #d9dee2;padding:14px 24px 0}
+.ctrl{display:flex;gap:10px;align-items:center}.campo{border:1px solid #9aa5ae;border-radius:3px;padding:8px 10px;color:#5b6670;background:#fff}
+.lido{margin-left:auto;font-size:12px;color:#5b6670}
+.resumo{display:flex;gap:32px;margin:14px 0 10px;font-size:13px;color:#5b6670}.resumo b{font:600 20px 'IBM Plex Mono',monospace;color:#14181c;margin-right:6px}
+.abas{display:flex;gap:4px;margin-top:4px}.abas span{padding:8px 12px;font-weight:600;color:#5b6670;border-bottom:2px solid transparent}.abas .on{color:#14181c;border-color:#1e56a0}.abas i{font:500 12px 'IBM Plex Mono';font-style:normal;color:#5b6670;margin-left:6px}.abas .alto{color:#a33811}
+table{width:100%;border-collapse:collapse;background:#fff}
+th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#5b6670;text-align:left;padding:8px;border-bottom:1px solid #b8c0c7;background:#f7f9fa}
+td{padding:10px 8px;border-bottom:1px solid #e4e8eb;vertical-align:top}
+.pos{font:600 18px 'IBM Plex Mono',monospace;padding-left:24px;width:70px}
+.nome{font-weight:600}.sub{font-size:12px;color:#5b6670}.mono{font-family:'IBM Plex Mono',monospace}
+.ex{font-weight:500}.ref{width:200px}
+.faixa{position:relative;height:8px;width:120px;background:#eef1f3;border-radius:1px;margin-top:6px}.faixa .zona{position:absolute;left:0;top:0;bottom:0;width:80px;background:#d6e2ee}.faixa .m{position:absolute;top:-4px;width:2px;height:16px;background:#14181c}.faixa .m.alto{background:#b55a00}
+.val{font:600 14px 'IBM Plex Mono'}.val.alto{color:#8a4700}.flag{font:700 11px 'IBM Plex Mono';color:#fff;background:#b55a00;padding:0 4px;border-radius:2px;margin-left:6px}
+.mot{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}.lista{background:#dcecec;color:#0f5959}.chegada{color:#5b6670;padding-left:0}.espera{background:#fbedd5;color:#7a4500}
+.alerta{font-size:12px;font-weight:600;color:#a33811}
+</style></head><body>
+<nav class="rail"><div class="marca"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="3" y="5" width="22" height="4" fill="#fff"/><rect x="3" y="12" width="16" height="4" fill="#6f8fa6"/><rect x="3" y="19" width="10" height="4" fill="#6f8fa6"/></svg><div><b>AgendaHC</b><small>Central de Marcação</small></div></div>
+<a class="on">Fila de marcação</a><a>Painel da gestão</a><a>Regras de prioridade</a><a>Usuários e perfis</a>
+<div class="rodape">AgendaHC<br>Versão 0.2.0 | HC-UFPE</div></nav>
+<main><header><h1>Fila de marcação</h1><div class="quem"><b>Marcador da Central</b>Marcador</div></header>
+<div class="barra"><div class="ctrl"><span class="campo" style="width:360px">Nome, prontuário ou nº da solicitação</span><span class="campo" style="width:220px">Todas as unidades (552)</span><span class="campo" style="width:220px">Todos os exames</span><span class="lido">Extrato do AGHU de 08/12/2026, lido às 10:42</span></div>
+<div class="resumo"><span><b>419</b>pacientes</span><span><b>6</b>na lista de prioridade</span><span><b>37</b>com alerta</span><span><b>35</b>dias de espera mediana</span></div>
+<div class="abas"><span class="on">A chamar<i>412</i></span><span>Em contato<i>4</i><i class="alto">2 &gt; 24h</i></span><span>Sem contato<i>3</i></span><span>Finalizados hoje<i>4</i></span></div></div>
+<table><tr><th style="padding-left:24px">Pos.</th><th>Paciente</th><th>Exames pendentes</th><th class="ref">Espera / limite da unidade</th><th>Motivo da posição</th><th>Alertas</th></tr>
+<tr><td class="pos">1</td><td><div class="nome">FRANCISCA D58CD 640FF</div><div class="sub mono">35144995</div><div class="sub">Recife</div></td><td><div class="ex">Cintilografia renal com DTPA</div><div class="sub mono">10/11</div><div class="ex">Cintilografia renal com DMSA</div><div class="sub mono">24/11</div></td><td><span class="val">24</span> <span class="sub">de 60 dias</span><div class="faixa"><div class="zona"></div><div class="m" style="left:32px"></div></div></td><td><span class="mot lista">Lista da Nefrologia</span></td><td class="alerta">Não no mesmo dia</td></tr>
+<tr><td class="pos">7</td><td><div class="nome">JOSEFA F74C 6CEC9</div><div class="sub mono">35784127</div><div class="sub">Caruaru, 3 dias de antecedência</div></td><td><div class="ex">Citopatológico</div><div class="sub mono">01/10</div></td><td><span class="val alto">68</span> <span class="sub">de 60 dias</span><span class="flag">ACIMA</span><div class="faixa"><div class="zona"></div><div class="m alto" style="left:91px"></div></div></td><td><span class="mot espera">Espera &gt; 60 dias</span></td><td></td></tr>
+<tr><td class="pos">8</td><td><div class="nome">CICERO E50AD 4DC0F</div><div class="sub mono">35119632</div><div class="sub">Recife</div></td><td><div class="ex">Cintilografia de paratireóides</div><div class="sub mono">01/10</div></td><td><span class="val alto">68</span> <span class="sub">de 60 dias</span><span class="flag">ACIMA</span><div class="faixa"><div class="zona"></div><div class="m alto" style="left:91px"></div></div></td><td><span class="mot espera">Espera &gt; 60 dias</span></td><td></td></tr>
+<tr><td class="pos">24</td><td><div class="nome">IVONETE 3A829 58820D</div><div class="sub mono">31013781</div><div class="sub">Olinda</div></td><td><div class="ex">USG axila</div><div class="sub mono">08/10</div></td><td><span class="val">61</span> <span class="sub">de 60 dias</span><span class="flag">ACIMA</span><div class="faixa"><div class="zona"></div><div class="m alto" style="left:82px"></div></div></td><td><span class="mot espera">Espera &gt; 60 dias</span></td><td class="alerta" style="color:#14181c">Pedido repetido</td></tr>
+<tr><td class="pos">25</td><td><div class="nome">LUCAS B328 83693</div><div class="sub mono">31824645</div><div class="sub">Petrolina, 7 dias de antecedência</div></td><td><div class="ex">USG axila</div><div class="sub mono">12/10</div></td><td><span class="val">57</span> <span class="sub">de 60 dias</span><div class="faixa"><div class="zona"></div><div class="m" style="left:76px"></div></div></td><td><span class="mot chegada">Ordem de chegada</span></td><td></td></tr>
+</table></main></body></html>

@@ -106,19 +106,19 @@
           class="items-baseline"
         >
           <div class="flex items-baseline gap-1.5">
-            <dd :class="compacto ? 'text-sm' : 'text-xl'" class="tabular font-extrabold text-ink">{{ dados.resumo.pacientes }}</dd>
+            <dd :class="compacto ? 'text-sm' : 'text-xl'" class="font-mono font-semibold text-ink">{{ dados.resumo.pacientes }}</dd>
             <dt class="text-ink-muted">pacientes<template v-if="!compacto"> ({{ dados.resumo.exames }} exames)</template></dt>
           </div>
           <div class="flex items-baseline gap-1.5">
-            <dd :class="compacto ? 'text-sm' : 'text-xl'" class="tabular font-extrabold text-lista-ink">{{ dados.resumo.prioritarios }}</dd>
+            <dd :class="compacto ? 'text-sm' : 'text-xl'" class="font-mono font-semibold text-lista-ink">{{ dados.resumo.prioritarios }}</dd>
             <dt class="text-ink-muted">{{ compacto ? 'na lista' : 'na lista de prioridade' }}</dt>
           </div>
           <div class="flex items-baseline gap-1.5">
-            <dd :class="compacto ? 'text-sm' : 'text-xl'" class="tabular font-extrabold text-ink">{{ dados.resumo.com_alerta }}</dd>
+            <dd :class="compacto ? 'text-sm' : 'text-xl'" class="font-mono font-semibold text-ink">{{ dados.resumo.com_alerta }}</dd>
             <dt class="text-ink-muted">{{ compacto ? 'com alerta' : 'com alerta (combinação ou pedido repetido)' }}</dt>
           </div>
           <div class="flex items-baseline gap-1.5">
-            <dd :class="[compacto ? 'text-sm' : 'text-xl', dados.resumo.espera_mediana > dados.regra.espera_limite_dias ? 'text-espera-ink' : 'text-ink']" class="tabular font-extrabold">{{ dados.resumo.espera_mediana }}</dd>
+            <dd :class="[compacto ? 'text-sm' : 'text-xl', dados.resumo.espera_mediana > dados.regra.espera_limite_dias ? 'text-espera-ink' : 'text-ink']" class="font-mono font-semibold">{{ dados.resumo.espera_mediana }}</dd>
             <dt class="text-ink-muted">dias de espera mediana<template v-if="!compacto"> (máximo {{ dados.resumo.espera_maxima }})</template></dt>
           </div>
         </dl>
@@ -181,13 +181,13 @@
           <button type="button" @click="carregar()" class="mt-3 rounded-md bg-acao px-3 py-1.5 text-sm font-bold text-white hover:bg-acao-hover">Tentar de novo</button>
         </div>
 
-        <table v-else :class="compacto ? 'min-w-[44rem]' : 'min-w-[60rem]'" class="w-full table-fixed text-sm" aria-describedby="ajuda-teclado">
+        <table v-else :class="compacto ? 'min-w-[44rem]' : estreita ? 'min-w-[48rem]' : 'min-w-[60rem]'" class="w-full table-fixed text-sm" aria-describedby="ajuda-teclado">
           <thead ref="cabecalho" class="sticky top-0 z-10 bg-paper-bg/95 backdrop-blur-sm text-left text-xs font-bold text-ink-muted">
             <tr class="border-b border-line">
               <th scope="col" class="w-[4.75rem] pl-6 pr-1 py-2">{{ aba === 'finalizados' ? 'Registro' : 'Posição' }}</th>
-              <th scope="col" :class="compacto ? 'w-[12rem]' : 'w-[16rem]'" class="px-2 py-2">Paciente</th>
+              <th scope="col" :class="compacto ? 'w-[12rem]' : 'w-[14rem]'" class="px-2 py-2">Paciente</th>
               <th scope="col" class="px-2 py-2">{{ aba === 'finalizados' ? 'Exames finalizados' : 'Exames pendentes' }}</th>
-              <th scope="col" class="w-[4.5rem] px-2 py-2 text-right">Espera</th>
+              <th scope="col" class="w-[9.5rem] px-2 py-2 text-right">Espera e limite</th>
               <th v-if="mostraSituacao" scope="col" :class="compacto ? 'w-[10.5rem] pr-6' : 'w-[11.5rem]'" class="px-2 py-2">{{ aba === 'a_chamar' ? 'Motivo da posição' : 'Situação' }}</th>
               <th v-if="mostraCombinacao" scope="col" class="w-[9.5rem] pl-2 pr-6 py-2">Combinação</th>
             </tr>
@@ -222,7 +222,7 @@
               <template v-else>
                 <td class="pl-6 pr-1 py-2.5">
                   <div v-if="l.g.posicao !== null" class="flex flex-wrap items-center gap-1">
-                    <span class="tabular text-base font-extrabold text-ink">{{ l.g.posicao }}</span>
+                    <span class="font-mono text-lg font-semibold text-ink">{{ l.g.posicao }}</span>
                     <span
                       v-if="movidos[l.g.chave]"
                       class="inline-flex items-center gap-0.5 rounded bg-lista-ink px-1 text-xs font-bold text-white"
@@ -238,7 +238,7 @@
                   <p class="font-bold text-ink leading-snug break-words">{{ l.g.nome }}</p>
                   <p class="tabular text-xs text-ink-muted">
                     <template v-if="l.g.sem_prontuario">Sem prontuário no extrato</template>
-                    <template v-else>Prontuário {{ l.g.prontuario }}</template>
+                    <template v-else>Prontuário <span class="font-mono">{{ l.g.prontuario }}</span></template>
                   </p>
                   <p v-if="l.g.municipio" class="text-xs text-ink-muted">
                     {{ l.g.municipio }}<template v-if="(l.g.antecedencia_dias ?? 0) >= 3">, {{ rotuloAntecedencia(l.g.antecedencia_dias) }}</template>
@@ -254,7 +254,7 @@
                     >
                       <p class="leading-snug" :class="i.na_unidade ? 'font-semibold' : ''">{{ exameCurto(i.nome_exame) }}</p>
                       <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-muted">
-                        <span class="tabular">{{ dataCurta(i.data_solicitacao) }}</span>
+                        <span class="font-mono">{{ dataCurta(i.data_solicitacao) }}</span>
                         <span v-if="termoSolicitacao && i.codigo_solicitacao.includes(termoSolicitacao)" class="tabular rounded bg-espera-bg px-1 font-bold text-espera-ink">Solicitação {{ i.codigo_solicitacao }}</span>
                         <span v-if="(i.quantidade ?? 1) > 1" class="tabular">× {{ i.quantidade }}</span>
                         <span v-if="!i.na_unidade">{{ nomeUnidade(i.unidade) }}</span>
@@ -264,8 +264,7 @@
                   </ul>
                 </td>
                 <td class="px-2 py-2.5 text-right">
-                  <span class="tabular font-bold" :class="l.g.espera_dias > (dados?.regra.espera_limite_dias ?? 60) ? 'text-espera-ink' : 'text-ink'">{{ l.g.espera_dias }}</span>
-                  <span class="text-xs text-ink-muted"> dias</span>
+                  <FaixaReferencia :espera="l.g.espera_dias" :limite="dados?.regra.espera_limite_dias ?? 60" />
                 </td>
                 <td v-if="mostraSituacao" class="px-2 py-2.5" :class="compacto ? 'pr-6' : ''">
                   <div class="flex flex-col items-start gap-1">
@@ -282,7 +281,7 @@
                     <p v-else-if="l.g.aba === 'sem_contato'" class="text-xs font-semibold text-ink-muted">
                       {{ l.g.tentativas }} {{ l.g.tentativas === 1 ? 'tentativa' : 'tentativas' }}<template v-if="l.g.contato">, a última {{ quandoCurto(l.g.contato.criado_em) }}</template>
                     </p>
-                    <template v-if="compacto">
+                    <template v-if="!mostraCombinacao && aba !== 'finalizados'">
                       <AlertaCombinacao v-for="a in alertasDaLinha(l.g)" :key="a.alerta.tipo + a.alerta.exames.join()" :alerta="a.alerta" :rotulo="a.rotulo" />
                     </template>
                   </div>
@@ -352,6 +351,7 @@ import { useAuthStore } from '../stores/auth';
 const authStore = useAuthStore();
 import MotivoChip from '../components/MotivoChip.vue';
 import StatusTag from '../components/StatusTag.vue';
+import FaixaReferencia from '../components/FaixaReferencia.vue';
 import AlertaCombinacao from '../components/AlertaCombinacao.vue';
 import DetalhePaciente from '../components/DetalhePaciente.vue';
 import ToastDesfazer from '../components/ToastDesfazer.vue';
@@ -487,7 +487,14 @@ const compacto = computed(() => !!selecionado.value);
 
 const mostraSituacao = computed(() => aba.value !== 'finalizados');
 
-const mostraCombinacao = computed(() => !compacto.value && aba.value !== 'finalizados');
+const estreita = ref(false);
+let consultaLargura: MediaQueryList | null = null;
+
+function medirLargura() {
+  estreita.value = !!consultaLargura?.matches;
+}
+
+const mostraCombinacao = computed(() => !compacto.value && !estreita.value && aba.value !== 'finalizados');
 
 const colunas = computed(() => 4 + (mostraSituacao.value ? 1 : 0) + (mostraCombinacao.value ? 1 : 0));
 
@@ -864,11 +871,17 @@ watch(busca, () => {
 });
 
 onMounted(() => {
+  consultaLargura = window.matchMedia('(max-width: 1279px)');
+  medirLargura();
+  consultaLargura.addEventListener('change', medirLargura);
   window.addEventListener('keydown', atalhoGlobal);
   carregar();
 });
 
-onBeforeUnmount(() => window.removeEventListener('keydown', atalhoGlobal));
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', atalhoGlobal);
+  consultaLargura?.removeEventListener('change', medirLargura);
+});
 </script>
 
 <style scoped>

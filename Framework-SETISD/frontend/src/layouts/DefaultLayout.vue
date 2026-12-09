@@ -7,7 +7,7 @@
       Pular para o conteúdo
     </a>
     <div class="bg-paper-sidebar text-gray-100 flex justify-between md:hidden shrink-0">
-      <router-link to="/fila" class="block p-4 text-white font-extrabold">{{ SYSTEM_TITLE }}</router-link>
+      <router-link to="/fila" class="block p-4 text-white font-bold">{{ SYSTEM_TITLE }}</router-link>
       <button @click="sidebarOpen = !sidebarOpen" class="p-4 focus:outline-none focus:bg-paper-active-link" aria-label="Abrir menu">
         <Bars3Icon class="h-6 w-6" />
       </button>
@@ -27,10 +27,10 @@
           title="Recolher / expandir o menu"
           class="w-full text-left text-white flex items-center gap-3 px-3 mb-5 rounded hover:bg-paper-active-link/60 py-1.5 transition-colors"
         >
-          <QueueListIcon class="h-7 w-7 shrink-0 text-[#a9c6c7]" />
-          <span v-if="!isCollapsed" class="text-lg font-extrabold leading-tight select-none">
+          <MarcaAgendaHC class="shrink-0" />
+          <span v-if="!isCollapsed" class="text-lg font-bold leading-tight tracking-tight select-none">
             {{ SYSTEM_TITLE }}
-            <span class="block text-xs font-semibold text-gray-300 tracking-normal">Central de Marcação</span>
+            <span class="block text-xs font-medium text-[#a9b8c4] tracking-normal">Central de Marcação</span>
           </span>
         </button>
 
@@ -42,7 +42,7 @@
             :to="item.to"
             :title="isCollapsed ? item.rotulo : ''"
             :class="[isCollapsed ? 'justify-center px-2' : 'px-3']"
-            class="flex items-center gap-3 py-2 rounded text-sm font-semibold text-gray-300 transition-colors duration-150 hover:bg-paper-active-link/70 hover:text-white"
+            class="flex items-center gap-3 py-2 rounded-md text-sm font-medium text-[#c9d3db] transition-colors duration-150 hover:bg-paper-active-link hover:text-white"
           >
             <component :is="item.icone" class="h-5 w-5 shrink-0" />
             <span v-if="!isCollapsed" class="truncate">{{ item.rotulo }}</span>
@@ -50,9 +50,9 @@
         </nav>
       </div>
 
-      <div v-if="!isCollapsed" class="px-3 pt-3 pb-1 border-t border-white/10 text-xs text-gray-400 mt-auto">
-        <p class="font-semibold text-gray-200 truncate">{{ APP_NAME }}</p>
-        <p class="text-xs text-gray-300 truncate">Versão {{ APP_VERSION }} | HC-UFPE</p>
+      <div v-if="!isCollapsed" class="px-3 pt-3 pb-1 border-t border-white/10 text-xs text-[#8a9cab] mt-auto">
+        <p class="font-semibold text-[#c9d3db] truncate">{{ APP_NAME }}</p>
+        <p class="text-xs truncate">Versão <span class="font-mono">{{ APP_VERSION }}</span> | HC-UFPE</p>
       </div>
       <div v-else class="px-2 pt-3 pb-1 border-t border-white/10 text-[10px] text-center text-gray-400 mt-auto">
         v{{ APP_VERSION }}
@@ -61,7 +61,7 @@
 
     <div class="flex-1 flex flex-col bg-paper-bg overflow-hidden h-full min-w-0">
       <header class="flex justify-between items-center px-6 h-14 bg-surface border-b border-line shrink-0">
-        <h1 class="text-xl font-extrabold text-ink">{{ $route.meta.titulo || $route.name }}</h1>
+        <h1 class="text-xl font-bold tracking-tight text-ink">{{ $route.meta.titulo || $route.name }}</h1>
         <div>
           <router-link v-if="!authStore.isAuthenticated" to="/login">
             <Button variant="primary">
@@ -93,6 +93,7 @@ import {
   ArrowRightOnRectangleIcon,
 } from '@heroicons/vue/24/outline';
 import ProfileDropdown from '../components/ProfileDropdown.vue';
+import MarcaAgendaHC from '../components/MarcaAgendaHC.vue';
 import Button from '../components/Button.vue';
 import { useAuthStore } from '../stores/auth';
 import { APP_VERSION, APP_NAME, SYSTEM_TITLE, fetchSystemConfig } from '../config/version';

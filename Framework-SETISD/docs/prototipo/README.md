@@ -8,6 +8,7 @@ Roteiro da apresentação e perguntas para a Central e a TI: [roteiro-demo.md](r
 
 | Tela | O que mostra |
 | :--- | :--- |
+| [Entrada](screenshots/00-login.png) | Login com o usuário de rede. O perfil vem da tabela local, não do AD. |
 | [Fila de marcação](screenshots/01-fila.png) | Pacientes ordenados pela regra da unidade, todos os exames pendentes de cada um, espera, motivo da posição, alerta de combinação e de pedido repetido. Abas por situação do contato. Busca por nome, prontuário ou número da solicitação. Exporta CSV. |
 | [Fila por exame com vagas](screenshots/10-fila-exame-vagas.png) | Filtro por exame, regra própria do exame e "Vagas abertas": a linha de corte mostra quem chamar agora. Sem vagas, a fila mostra o aviso da RN-05. |
 | [Em contato (24 horas)](screenshots/11-em-contato.png) | Quem está aguardando resposta, há quanto tempo e quem fez o contato. Passadas 24 horas, a linha avisa para oferecer a vaga ao próximo. |
@@ -16,6 +17,7 @@ Roteiro da apresentação e perguntas para a Central e a TI: [roteiro-demo.md](r
 | [Incluir na lista](screenshots/03a-incluir-prioridade.png) · [reordenação](screenshots/03-reordenacao-prioridade.png) | A inclusão exige área, motivo e "Vale para" visível. Ao confirmar, a fila se reordena na frente do marcador, a linha mostra quantas posições subiu e o aviso oferece "Desfazer". |
 | [Registrar resultado](screenshots/04-registrar-resultado.png) · [depois](screenshots/05-apos-registro.png) | O marcador registra "Agendado no AGHU" com a data (ou "Cancelado" com o motivo); o paciente sai da fila, o aviso oferece "Desfazer" e tudo fica no histórico e na auditoria. |
 | [Painel da gestão](screenshots/06-painel.png) | Pendentes, espera acima do limite, espera da lista de prioridade contra os demais, contatos com prazo vencido e distribuição da espera por unidade. Exporta o resumo em CSV. |
+| [Usuários e perfis](screenshots/14-usuarios-perfis.png) | Só para o administrador: cadastro a partir do AD, troca de perfil e área, desativação, e a matriz do que cada perfil pode fazer. |
 | [Tela menor (1366×768)](screenshots/09-compacto-1366.png) | Com o detalhe aberto, data e status passam para a linha de baixo; o status mostra a hora do contato. |
 | [Regras de prioridade](screenshots/07-regras.png) · [lista colada](screenshots/13-regras-lista-colada.png) · [histórico](screenshots/08-regras-listas.png) | Ordem dos critérios por unidade e por exame (versionada), lista de prioridade com validade (um a um ou colando a lista da área), preparo por exame, combinações e histórico de alterações vindo da auditoria. Ao voltar para a fila depois de mudar uma regra, as linhas deslizam para a nova posição. |
 
@@ -27,6 +29,19 @@ Roteiro da apresentação e perguntas para a Central e a TI: [roteiro-demo.md](r
 - **Prazo de 24 horas:** veio da validação com a Central em 06/11/2026 (o paciente tem 24 horas para confirmar a data oferecida; sem resposta, a vaga vai para o próximo). O que acontece depois com o paciente ainda está em aberto (ver o roteiro).
 - **Município (inventado):** no extrato da TI a coluna `cidade` vem fixa em "Recife" e o telefone vem genérico nas 576 linhas. Para mostrar a antecedência por município (RN-04), o CSV sintético distribui 20 municípios de Pernambuco entre os pacientes (`docs/prototipo/ajustar_dados_sinteticos.py`). A tabela de antecedência em Regras é exemplo. Em produção o município continua dependendo da TI (D5).
 - **Ausente:** data de retorno e telefone válido não estão no extrato. A interface diz isso em vez de inventar.
+
+## Perfis de acesso
+
+O acesso segue a CARE-RF002. O AD diz quem é a pessoa; a tabela local `usuarios_sistema` diz o que ela pode fazer, e é lida a cada requisição.
+
+| Perfil | Pode |
+| :--- | :--- |
+| Administrador | Tudo, inclusive cadastrar usuários e perfis (tela Usuários e perfis) |
+| Gestão da Central | Fila, registro de resultados, painel, regras, vagas, preparo, municípios e lista de prioridade |
+| Marcador | Fila, registro de resultados, painel e leitura das regras |
+| Área solicitante | Painel, leitura das regras e a lista de prioridade da própria área |
+
+Contas de teste do provedor mock (senha igual ao usuário): `admin`, `gestor`, `marcador`, `nefrologia`. Com AD real, quem está no grupo de administradores do AD entra como administrador mesmo sem cadastro, para conseguir cadastrar os primeiros usuários.
 
 ## Como rodar
 
@@ -50,7 +65,7 @@ uv run pytest
 uv run python audit_framework.py .
 ```
 
-Resultado atual: 34 testes passando e 11/11 pilares do auditor. O `audit_framework.py` do framework tem um erro na função `colorize` (usa `ENDC` em vez de `Colors.ENDC`) e para antes do relatório; o resultado acima foi obtido sem alterar o arquivo, definindo `ENDC` antes de executá-lo.
+Resultado atual: 38 testes passando e 11/11 pilares do auditor. O `audit_framework.py` do framework tem um erro na função `colorize` (usa `ENDC` em vez de `Colors.ENDC`) e para antes do relatório; o resultado acima foi obtido sem alterar o arquivo, definindo `ENDC` antes de executá-lo.
 
 ## Capturas de tela
 
@@ -60,7 +75,7 @@ Com o sistema rodando em http://127.0.0.1:8000 e o Playwright instalado (`pip in
 python docs/prototipo/capturar_telas.py
 ```
 
-O script percorre o fluxo (fila, detalhe, inclusão e desfazer, registro e desfazer, painel, regras, fila por exame com vagas, aba Em contato, mensagem ao paciente, lista colada, tela de 1366×768) e salva em `docs/prototipo/screenshots/`. Rode com `data/app.db` limpo.
+O script percorre o fluxo (fila, detalhe, inclusão e desfazer, registro e desfazer, painel, regras, fila por exame com vagas, aba Em contato, mensagem ao paciente, lista colada, usuários e perfis, tela de 1366×768) e salva em `docs/prototipo/screenshots/`. Rode com `data/app.db` limpo.
 
 ## Achados no extrato e na consulta do AGHU
 
