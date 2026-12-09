@@ -79,7 +79,7 @@
         <div class="mb-2 flex items-baseline justify-between gap-2">
           <h3 class="text-xs font-bold text-ink-muted">Exames do paciente</h3>
           <button
-            v-if="ativos.length > 1 && !lote.aberto"
+            v-if="ativos.length > 1 && !lote.aberto && authStore.pode('fila.registrar')"
             type="button"
             @click="abrirLote"
             class="text-xs font-bold text-acao underline underline-offset-2 hover:text-acao-hover"
@@ -175,7 +175,7 @@
                 <p class="mt-1 text-ink text-pretty">{{ i.preparo.texto }}</p>
               </details>
               <button
-                v-if="finalizado(i.status)"
+                v-if="finalizado(i.status) && authStore.pode('fila.registrar')"
                 type="button"
                 @click="desfazerRegistro(i)"
                 :disabled="salvando"
@@ -184,7 +184,7 @@
                 Desfazer este registro
               </button>
               <button
-                v-if="!finalizado(i.status) && aberto !== chaveItem(i)"
+                v-if="!finalizado(i.status) && aberto !== chaveItem(i) && authStore.pode('fila.registrar')"
                 type="button"
                 @click="abrirRegistro(i)"
                 :aria-label="`Registrar resultado: ${exameCurto(i.nome_exame)}`"
@@ -275,6 +275,7 @@
             <span v-if="p.validade || p.exemplo" class="text-xs text-ink-muted">({{ [p.validade ? `até ${dataCompleta(p.validade)}` : '', p.exemplo ? 'exemplo' : ''].filter(Boolean).join(', ') }})</span>
           </li>
         </ul>
+        <p v-else-if="!authStore.pode('prioridade.editar')" class="text-sm text-ink-muted">Fora da lista.</p>
         <template v-else-if="paciente.prontuario">
           <button
             v-if="!formPrioridade.aberto"
@@ -365,6 +366,8 @@ import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { XMarkIcon, UserPlusIcon, InformationCircleIcon, ClipboardDocumentIcon, CheckIcon, ChatBubbleLeftEllipsisIcon } from '@heroicons/vue/20/solid';
 import { PhoneIcon, PhoneXMarkIcon, CheckCircleIcon, XCircleIcon } from '@heroicons/vue/20/solid';
 import api from '../services/api';
+import { useAuthStore } from '../stores/auth';
+const authStore = useAuthStore();
 import MotivoChip from './MotivoChip.vue';
 import StatusTag from './StatusTag.vue';
 import AlertaCombinacao from './AlertaCombinacao.vue';

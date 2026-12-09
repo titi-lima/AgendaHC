@@ -56,7 +56,8 @@
               {{ exameCurto(e.nome) }} ({{ e.pendentes }}{{ e.vagas === 0 ? ', sem vagas' : '' }})
             </option>
           </select>
-          <label v-if="exame" class="flex items-center gap-1.5 text-xs font-bold text-ink-muted">
+          <span v-if="exame && !authStore.pode('vagas.editar') && dados?.vagas" class="tabular text-xs font-bold text-ink-muted">{{ dados.vagas.vagas }} vagas abertas</span>
+          <label v-if="exame && authStore.pode('vagas.editar')" class="flex items-center gap-1.5 text-xs font-bold text-ink-muted">
             Vagas abertas
             <input
               v-model="vagasEdicao"
@@ -351,6 +352,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import { MagnifyingGlassIcon, ArrowPathIcon, ArrowUpIcon, ChevronRightIcon, ArrowDownTrayIcon, ScissorsIcon } from '@heroicons/vue/20/solid';
 import api from '../services/api';
+import { useAuthStore } from '../stores/auth';
+const authStore = useAuthStore();
 import MotivoChip from '../components/MotivoChip.vue';
 import StatusTag from '../components/StatusTag.vue';
 import AlertaCombinacao from '../components/AlertaCombinacao.vue';

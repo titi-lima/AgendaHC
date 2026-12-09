@@ -1,415 +1,197 @@
 <template>
-  <div class="space-y-6">
-    <!-- Cabeçalho das Configurações -->
-    <Card>
-      <template #header>
-        <div class="flex items-center space-x-3">
-          <Cog6ToothIcon class="h-7 w-7 text-paper-text" />
-          <h1 class="text-2xl font-bold text-paper-text">Configurações</h1>
-        </div>
-      </template>
+  <div class="px-6 py-5 max-w-[1100px] space-y-6">
+    <div v-if="erro && !dados" class="rounded-md border border-separar-bg bg-surface p-4 text-sm" role="alert">
+      <p class="font-bold text-separar-ink">Não foi possível carregar os usuários.</p>
+      <p class="mt-1 text-ink-muted">{{ erro }}</p>
+      <button type="button" @click="carregar()" class="mt-3 rounded-md bg-acao px-3 py-1.5 text-sm font-bold text-white hover:bg-acao-hover">Tentar de novo</button>
+    </div>
 
-      <div v-if="authStore.isAdmin" class="space-y-6">
-        <p class="text-gray-600 leading-relaxed">
-          Gerencie o seu perfil corporativo, o cadastro de usuários autorizados e a atribuição de perfis de acesso (RBAC) do **Framework-SETISD-HC-UFPE**.
-        </p>
-
-        <!-- 1. Perfil do Usuário Logado -->
-        <div v-if="authStore.user" class="p-5 bg-white border border-gray-200 rounded-xl shadow-sm space-y-3">
-          <div class="flex items-center space-x-2 text-paper-text font-bold text-lg border-b pb-2">
-            <UserCircleIcon class="h-6 w-6 text-gray-500" />
-            <span>Seu Perfil Corporativo (Active Directory)</span>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm pt-1">
-            <div>
-              <p class="text-xs font-semibold text-gray-400 uppercase">Usuário / Login AD</p>
-              <p class="font-bold text-gray-800">{{ authStore.user.username }}</p>
-            </div>
-            <div>
-              <p class="text-xs font-semibold text-gray-400 uppercase">Nome Completo</p>
-              <p class="font-medium text-gray-800">{{ authStore.user.displayName?.[0] || authStore.user.username }}</p>
-            </div>
-            <div>
-              <p class="text-xs font-semibold text-gray-400 uppercase">E-mail Corporativo</p>
-              <p class="font-medium text-gray-800">{{ authStore.user.email?.[0] || 'Não cadastrado' }}</p>
-            </div>
-            <div>
-              <p class="text-xs font-semibold text-gray-400 uppercase">Setor / Departamento</p>
-              <p class="font-medium text-gray-800">{{ authStore.user.department?.[0] || 'SETISD / HC-UFPE' }}</p>
-            </div>
-          </div>
+    <template v-else-if="dados">
+      <section class="rounded-lg bg-surface ring-1 ring-line overflow-hidden" aria-labelledby="titulo-usuarios">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3">
+          <h2 id="titulo-usuarios" class="text-base font-extrabold text-ink">Usuários</h2>
+          <button
+            v-if="!novo.aberto"
+            type="button"
+            @click="novo.aberto = true"
+            class="inline-flex items-center gap-1.5 rounded-md ring-1 ring-campo bg-surface px-3 py-1.5 text-sm font-semibold text-ink hover:bg-surface-sunken"
+          >
+            <UserPlusIcon class="h-4 w-4 text-acao" aria-hidden="true" />
+            Cadastrar usuário
+          </button>
         </div>
 
-        <!-- 2. Painel de Gestão de Usuários e Perfis (RBAC Local) -->
-        <div class="p-5 bg-white border border-gray-200 rounded-xl shadow-sm space-y-4">
-          <div class="flex flex-col md:flex-row md:items-center justify-between border-b pb-3 gap-3">
-            <div>
-              <h2 class="text-lg font-bold text-paper-text flex items-center gap-2">
-                <UserGroupIcon class="h-6 w-6 text-gray-600" />
-                Usuários do Sistema (RBAC Local)
-              </h2>
-              <p class="text-xs text-gray-500 mt-0.5">
-                Inclua o login do Active Directory (AD) de um colaborador para autorizar o acesso a este sistema.
-              </p>
-            </div>
-            <Button variant="primary" @click="showAddUserModal = true">
-              <template #icon>
-                <UserPlusIcon class="h-5 w-5" />
-              </template>
-              Incluir Usuário
-            </Button>
-          </div>
-
-          <!-- Tabela de Usuários Cadastrados -->
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-gray-600">
-              <thead class="bg-gray-50 text-xs uppercase font-semibold text-gray-500 border-b">
-                <tr>
-                  <th class="py-3 px-4">Login de Rede</th>
-                  <th class="py-3 px-4">Nome do Colaborador</th>
-                  <th class="py-3 px-4">Perfil de Acesso</th>
-                  <th class="py-3 px-4 text-center">Status</th>
-                  <th class="py-3 px-4 text-right">Ações</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-gray-100">
-                <tr v-for="user in usersList" :key="user.id" class="hover:bg-gray-50/80 transition-colors">
-                  <td class="py-3 px-4 font-bold text-gray-800 flex items-center gap-2">
-                    <UserIcon class="h-4 w-4 text-gray-400" />
-                    {{ user.username }}
-                  </td>
-                  <td class="py-3 px-4 font-medium text-gray-700">{{ user.nome }}</td>
-                  <td class="py-3 px-4">
-                    <span :class="getRoleBadgeClass(user.perfil)" class="px-2.5 py-1 text-xs font-bold rounded-md">
-                      {{ user.perfil }}
-                    </span>
-                  </td>
-                  <td class="py-3 px-4 text-center">
-                    <span :class="user.ativo ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'" class="px-2 py-0.5 text-xs font-bold rounded">
-                      {{ user.ativo ? 'ATIVO' : 'INATIVO' }}
-                    </span>
-                  </td>
-                  <td class="py-3 px-4 text-right space-x-2">
-                    <button 
-                      @click="openEditModal(user)" 
-                      title="Alterar Perfil" 
-                      class="px-2.5 py-1 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-md transition"
-                    >
-                      Alterar Perfil
-                    </button>
-                    <button 
-                      @click="toggleUserStatus(user)" 
-                      :class="user.ativo ? 'text-red-600 hover:bg-red-50 border-red-200' : 'text-emerald-600 hover:bg-emerald-50 border-emerald-200'"
-                      class="px-2.5 py-1 text-xs font-semibold border rounded-md transition"
-                    >
-                      {{ user.ativo ? 'Inativar' : 'Ativar' }}
-                    </button>
-                    <button 
-                      @click="removeUser(user.id)" 
-                      title="Excluir Usuário"
-                      class="px-2 py-1 text-xs font-semibold text-red-500 hover:text-red-700 hover:bg-red-50 rounded-md transition"
-                    >
-                      Excluir
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 3. Guias e Exemplos de Perfis (Informativo) -->
-        <div class="p-5 bg-gray-50 border border-gray-200 rounded-xl space-y-3">
-          <div class="flex items-center space-x-2 text-paper-text font-bold text-md border-b pb-2">
-            <ShieldCheckIcon class="h-5 w-5 text-gray-600" />
-            <span>Exemplos de Perfis Disponíveis para Atribuição</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-1">
-            <div 
-              v-for="roleItem in availableRoles" 
-              :key="roleItem.nome"
-              class="p-3 bg-white border border-gray-200 rounded-lg space-y-1"
-            >
-              <span :class="roleItem.badgeClass" class="px-2 py-0.5 text-xs font-bold rounded">
-                {{ roleItem.nome }}
-              </span>
-              <p class="text-xs text-gray-500 pt-1 leading-relaxed">{{ roleItem.descricao }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div v-else class="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl">
-        <h2 class="text-lg font-bold">Acesso Restrito</h2>
-        <p class="text-sm mt-1">Você precisa de privilégios de administrador para visualizar as configurações avançadas.</p>
-      </div>
-    </Card>
-
-    <!-- Modal 1: Incluir Novo Usuário AD -->
-    <Modal :show="showAddUserModal" @close="closeAddModal">
-      <template #header>Incluir Usuário no Sistema</template>
-      <form @submit.prevent="saveUser" class="space-y-4">
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-1">Login de Rede</label>
+        <form v-if="novo.aberto" @submit.prevent="cadastrar" class="mx-5 mb-4 grid gap-3 rounded-md bg-surface-sunken p-4 ring-1 ring-line sm:grid-cols-[1fr_12rem_10rem_auto] sm:items-end">
+          <label class="block">
+            <span class="text-xs font-bold text-ink">Login de rede (AD)</span>
+            <input v-model="novo.username" required type="text" autocomplete="off" placeholder="nome.sobrenome" class="mt-1 block w-full rounded-md border border-campo bg-surface px-2.5 py-1.5 text-sm text-ink" />
+          </label>
+          <label class="block">
+            <span class="text-xs font-bold text-ink">Perfil</span>
+            <select v-model="novo.perfil" class="mt-1 block w-full rounded-md border border-campo bg-surface px-2.5 py-1.5 text-sm text-ink">
+              <option v-for="p in dados.perfis" :key="p.perfil" :value="p.perfil">{{ p.rotulo }}</option>
+            </select>
+          </label>
+          <label class="block">
+            <span class="text-xs font-bold text-ink">Área</span>
+            <input v-model="novo.area" :disabled="novo.perfil !== 'AREA_SOLICITANTE'" :required="novo.perfil === 'AREA_SOLICITANTE'" type="text" placeholder="Nefrologia" class="mt-1 block w-full rounded-md border border-campo bg-surface px-2.5 py-1.5 text-sm text-ink disabled:bg-surface-sunken disabled:text-ink-muted" />
+          </label>
           <div class="flex gap-2">
-            <input 
-              v-model="newUser.username" 
-              type="text" 
-              required 
-              placeholder="Ex: joao.silva"
-              @keyup.enter.prevent="searchADUser"
-              class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-paper-text focus:outline-none text-sm"
-            />
-            <Button 
-              variant="secondary" 
-              type="button" 
-              :disabled="isSearchingAD || !newUser.username.trim()" 
-              @click="searchADUser"
-            >
-              <span v-if="isSearchingAD" class="text-xs font-semibold">Buscando...</span>
-              <span v-else class="text-xs font-semibold flex items-center gap-1">
-                <MagnifyingGlassIcon class="h-4 w-4" />
-                Consultar Login
-              </span>
-            </Button>
+            <button type="submit" :disabled="salvando" class="rounded-md bg-acao px-3 py-1.5 text-sm font-bold text-white hover:bg-acao-hover disabled:opacity-60">Cadastrar</button>
+            <button type="button" @click="fecharNovo" class="rounded-md px-3 py-1.5 text-sm font-semibold text-ink-muted hover:text-ink">Cancelar</button>
           </div>
-          <p class="text-xs text-gray-400 mt-1">Digite o login de rede corporativo (ex: `joao.silva`).</p>
-        </div>
+        </form>
 
-        <!-- Banner de Resultado da Consulta AD -->
-        <div v-if="adSearchStatus === 'success' && adSearchData" class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-xs space-y-1">
-          <p class="font-bold flex items-center gap-1 text-sm text-emerald-900">
-            <CheckCircleIcon class="h-4 w-4 text-emerald-600 shrink-0" />
-            Usuário localizado e validado no Active Directory (EBSERHNET)
-          </p>
-          <p><strong>Nome Completo:</strong> {{ adSearchData.displayName }}</p>
-          <p v-if="adSearchData.email"><strong>E-mail:</strong> {{ adSearchData.email }}</p>
-          <p><strong>Lotação / Setor:</strong> {{ adSearchData.department }}</p>
-        </div>
+        <table class="w-full text-sm">
+          <thead class="text-left text-xs font-bold text-ink-muted border-y border-line bg-surface-sunken whitespace-nowrap">
+            <tr>
+              <th scope="col" class="pl-5 pr-2 py-2">Nome</th>
+              <th scope="col" class="px-2 py-2">Perfil</th>
+              <th scope="col" class="px-2 py-2">Área</th>
+              <th scope="col" class="pl-2 pr-5 py-2">Acesso</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="u in dados.usuarios" :key="u.id" class="border-b border-line last:border-0" :class="u.ativo ? '' : 'text-ink-muted'">
+              <th scope="row" class="pl-5 pr-2 py-2.5 text-left font-normal">
+                <p class="font-semibold" :class="u.ativo ? 'text-ink' : 'text-ink-muted'">{{ u.nome }}</p>
+                <p class="text-xs text-ink-muted">{{ u.username }}<template v-if="u.setor">, {{ u.setor }}</template></p>
+              </th>
+              <td class="px-2 py-2.5">
+                <select
+                  :value="u.perfil"
+                  @change="alterar(u, { perfil: ($event.target as HTMLSelectElement).value })"
+                  :aria-label="`Perfil de ${u.nome}`"
+                  class="rounded-md border border-campo bg-surface px-2 py-1 text-sm text-ink"
+                >
+                  <option v-for="p in dados.perfis" :key="p.perfil" :value="p.perfil">{{ p.rotulo }}</option>
+                </select>
+              </td>
+              <td class="px-2 py-2.5">
+                <input
+                  v-if="u.perfil === 'AREA_SOLICITANTE'"
+                  :value="u.area ?? ''"
+                  @change="alterar(u, { area: ($event.target as HTMLInputElement).value })"
+                  :aria-label="`Área de ${u.nome}`"
+                  class="w-32 rounded-md border border-campo bg-surface px-2 py-1 text-sm text-ink"
+                />
+                <span v-else class="text-ink-muted">Todas</span>
+              </td>
+              <td class="pl-2 pr-5 py-2.5">
+                <label class="inline-flex items-center gap-2">
+                  <input type="checkbox" :checked="u.ativo" @change="alterar(u, { ativo: ($event.target as HTMLInputElement).checked })" class="h-4 w-4 accent-[var(--color-acao)]" />
+                  <span class="text-sm">{{ u.ativo ? 'Ativo' : 'Sem acesso' }}</span>
+                </label>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
 
-        <div v-if="adSearchStatus === 'error'" class="p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-xs flex items-center gap-2">
-          <ExclamationTriangleIcon class="h-4 w-4 text-red-500 shrink-0" />
-          <span>{{ adErrorMessage }}</span>
-        </div>
-
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-1">Nome Completo do Colaborador</label>
-          <input 
-            v-model="newUser.nome" 
-            type="text" 
-            required 
-            placeholder="Ex: João da Silva"
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-paper-text focus:outline-none text-sm"
-          />
-        </div>
-
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-1">Perfil de Acesso</label>
-          <select 
-            v-model="newUser.perfil" 
-            required 
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-paper-text focus:outline-none text-sm bg-white"
-          >
-            <option value="" disabled>Selecione um perfil...</option>
-            <option v-for="role in availableRoles" :key="role.nome" :value="role.nome">
-              {{ role.nome }}
-            </option>
-          </select>
-        </div>
-
-        <div class="flex justify-end space-x-3 pt-4 border-t">
-          <Button variant="secondary" type="button" @click="closeAddModal">Cancelar</Button>
-          <Button variant="primary" type="submit">Incluir Usuário</Button>
-        </div>
-      </form>
-    </Modal>
-
-    <!-- Modal 2: Alterar Perfil do Usuário -->
-    <Modal :show="showEditUserModal" @close="closeEditModal">
-      <template #header>Alterar Perfil de Acesso</template>
-      <form v-if="editingUser" @submit.prevent="updateUserRole" class="space-y-4">
-        <div class="p-3 bg-gray-50 border rounded-lg space-y-1 text-sm">
-          <p><strong class="text-gray-700">Login de Rede:</strong> <span class="font-bold text-gray-900">{{ editingUser.username }}</span></p>
-          <p><strong class="text-gray-700">Nome:</strong> {{ editingUser.nome }}</p>
-        </div>
-
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-1">Selecione o Novo Perfil de Acesso</label>
-          <select 
-            v-model="editingUser.perfil" 
-            required 
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-paper-text focus:outline-none text-sm bg-white"
-          >
-            <option v-for="role in availableRoles" :key="role.nome" :value="role.nome">
-              {{ role.nome }}
-            </option>
-          </select>
-        </div>
-
-        <div class="flex justify-end space-x-3 pt-4 border-t">
-          <Button variant="secondary" type="button" @click="closeEditModal">Cancelar</Button>
-          <Button variant="primary" type="submit">Salvar Perfil</Button>
-        </div>
-      </form>
-    </Modal>
+      <section class="rounded-lg bg-surface ring-1 ring-line overflow-hidden" aria-labelledby="titulo-perfis">
+        <h2 id="titulo-perfis" class="px-5 pt-4 pb-3 text-base font-extrabold text-ink">O que cada perfil pode fazer</h2>
+        <table class="w-full text-sm">
+          <thead class="text-left text-xs font-bold text-ink-muted border-y border-line bg-surface-sunken">
+            <tr>
+              <th scope="col" class="pl-5 pr-2 py-2">Perfil</th>
+              <th v-for="a in ACOES" :key="a.permissao" scope="col" class="px-2 py-2 text-center">{{ a.rotulo }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="p in dados.perfis" :key="p.perfil" class="border-b border-line last:border-0">
+              <th scope="row" class="pl-5 pr-2 py-2.5 text-left">
+                <p class="font-semibold text-ink">{{ p.rotulo }}</p>
+                <p class="text-xs font-normal text-ink-muted max-w-[18rem]">{{ p.descricao }}</p>
+              </th>
+              <td v-for="a in ACOES" :key="a.permissao" class="px-2 py-2.5 text-center">
+                <CheckIcon v-if="p.permissoes.includes(a.permissao)" class="mx-auto h-5 w-5 text-ok-ink" aria-label="Pode" />
+                <span v-else class="text-ink-muted" aria-label="Não pode">–</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import Card from '../components/Card.vue';
-import Modal from '../components/Modal.vue';
-import Button from '../components/Button.vue';
-import { useAuthStore } from '../stores/auth';
+import { onMounted, reactive, ref } from 'vue';
+import { useToast } from 'vue-toastification';
+import { CheckIcon, UserPlusIcon } from '@heroicons/vue/20/solid';
 import api from '../services/api';
-import { 
-  Cog6ToothIcon, 
-  UserCircleIcon, 
-  ShieldCheckIcon, 
-  UserGroupIcon, 
-  UserPlusIcon, 
-  UserIcon,
-  MagnifyingGlassIcon,
-  CheckCircleIcon,
-  ExclamationTriangleIcon
-} from '@heroicons/vue/24/outline';
 
-const authStore = useAuthStore();
-const showAddUserModal = ref(false);
-const showEditUserModal = ref(false);
-
-interface UserRBAC {
+interface Usuario {
   id: number;
   username: string;
   nome: string;
+  setor: string | null;
   perfil: string;
+  area: string | null;
   ativo: boolean;
 }
 
-interface ADUserData {
-  exists: boolean;
-  username: string;
-  displayName: string;
-  email: string;
-  department: string;
+interface Perfil {
+  perfil: string;
+  rotulo: string;
+  descricao: string;
+  permissoes: string[];
 }
 
-const availableRoles = [
-  { nome: 'ADMINISTRADOR', descricao: 'Gestão total do sistema, configurações e concessão de perfis.', badgeClass: 'bg-purple-100 text-purple-800' },
-  { nome: 'MEDICO', descricao: 'Acesso a evolução clínica, prescrições e altas hospitalares.', badgeClass: 'bg-blue-100 text-blue-800' },
-  { nome: 'ENFERMAGEM', descricao: 'Acesso ao censo diário de leitos, checagem e sinais vitais.', badgeClass: 'bg-emerald-100 text-emerald-800' },
-  { nome: 'FARMACEUTICO', descricao: 'Acesso à dispensação de medicamentos e controle de estoque.', badgeClass: 'bg-amber-100 text-amber-800' },
-  { nome: 'GESTOR_UNIDADE', descricao: 'Acesso a relatórios estratégicos, indicadores e dashboards do setor.', badgeClass: 'bg-indigo-100 text-indigo-800' },
-  { nome: 'CONSULTA', descricao: 'Acesso estritamente somente-leitura (Read-Only) para consulta.', badgeClass: 'bg-gray-100 text-gray-800' }
+const ACOES = [
+  { permissao: 'fila.ver', rotulo: 'Ver a fila' },
+  { permissao: 'fila.registrar', rotulo: 'Registrar resultado' },
+  { permissao: 'painel.ver', rotulo: 'Ver o painel' },
+  { permissao: 'regras.editar', rotulo: 'Editar regras' },
+  { permissao: 'vagas.editar', rotulo: 'Informar vagas' },
+  { permissao: 'prioridade.editar', rotulo: 'Lista de prioridade' },
+  { permissao: 'usuarios.gerenciar', rotulo: 'Usuários' },
 ];
 
-// Lista Inicial Simulada de Usuários RBAC Autorizados no Banco Local (data/app.db)
-const usersList = ref<UserRBAC[]>([
-  { id: 1, username: 'admin', nome: 'Administrador do Sistema', perfil: 'ADMINISTRADOR', ativo: true },
-  { id: 2, username: 'gestor.unidade', nome: 'Gestor da Unidade', perfil: 'GESTOR_UNIDADE', ativo: true },
-  { id: 3, username: 'medico.exemplo', nome: 'Médico do Setor', perfil: 'MEDICO', ativo: true },
-  { id: 4, username: 'enfermeiro.exemplo', nome: 'Enfermeiro do Setor', perfil: 'ENFERMAGEM', ativo: true },
-  { id: 5, username: 'farmaceutico.exemplo', nome: 'Farmacêutico do Setor', perfil: 'FARMACEUTICO', ativo: true },
-  { id: 6, username: 'usuario.consulta', nome: 'Usuário de Consulta', perfil: 'CONSULTA', ativo: false }
-]);
+const toast = useToast();
+const dados = ref<{ usuarios: Usuario[]; perfis: Perfil[] } | null>(null);
+const erro = ref('');
+const salvando = ref(false);
+const novo = reactive({ aberto: false, username: '', perfil: 'MARCADOR', area: '' });
 
-const newUser = ref({
-  username: '',
-  nome: '',
-  perfil: availableRoles[0].nome
-});
-
-const isSearchingAD = ref(false);
-const adSearchStatus = ref<'idle' | 'success' | 'error'>('idle');
-const adErrorMessage = ref('');
-const adSearchData = ref<ADUserData | null>(null);
-
-const editingUser = ref<UserRBAC | null>(null);
-
-const getRoleBadgeClass = (perfil: string) => {
-  const role = availableRoles.find(r => r.nome === perfil);
-  return role ? role.badgeClass : 'bg-gray-100 text-gray-700';
-};
-
-const searchADUser = async () => {
-  const username = newUser.value.username.trim();
-  if (!username) return;
-
-  isSearchingAD.value = true;
-  adSearchStatus.value = 'idle';
-  adErrorMessage.value = '';
-  adSearchData.value = null;
-
+async function carregar() {
+  erro.value = '';
   try {
-    const response = await api.get<ADUserData>(`/api/admin/ad-user-search/${encodeURIComponent(username)}`);
-    const data = response.data;
+    dados.value = (await api.get('/api/usuarios')).data;
+  } catch (e: any) {
+    erro.value = e?.response?.data?.detail ?? 'Verifique a conexão com o servidor e tente de novo.';
+  }
+}
 
-    if (data && data.exists) {
-      adSearchStatus.value = 'success';
-      adSearchData.value = data;
-      newUser.value.nome = data.displayName;
-    } else {
-      adSearchStatus.value = 'error';
-      adErrorMessage.value = `Usuário '${username}' não foi localizado no Active Directory. Verifique se o login está correto.`;
-    }
-  } catch (err: any) {
-    adSearchStatus.value = 'error';
-    adErrorMessage.value = err.response?.data?.detail || 'Erro ao consultar o Active Directory. Tente novamente.';
+function fecharNovo() {
+  Object.assign(novo, { aberto: false, username: '', perfil: 'MARCADOR', area: '' });
+}
+
+async function cadastrar() {
+  salvando.value = true;
+  try {
+    const { data } = await api.post<Usuario>('/api/usuarios', {
+      username: novo.username, perfil: novo.perfil, area: novo.area || null,
+    });
+    toast.success(`${data.nome} cadastrado.`);
+    fecharNovo();
+    await carregar();
+  } catch (e: any) {
+    toast.error(e?.response?.data?.detail ?? 'Não foi possível cadastrar.');
   } finally {
-    isSearchingAD.value = false;
+    salvando.value = false;
   }
-};
+}
 
-const closeAddModal = () => {
-  showAddUserModal.value = false;
-  newUser.value = { username: '', nome: '', perfil: availableRoles[0].nome };
-  adSearchStatus.value = 'idle';
-  adSearchData.value = null;
-  adErrorMessage.value = '';
-};
-
-const closeEditModal = () => {
-  showEditUserModal.value = false;
-  editingUser.value = null;
-};
-
-const saveUser = () => {
-  if (!newUser.value.username || !newUser.value.nome) return;
-
-  usersList.value.push({
-    id: Date.now(),
-    username: newUser.value.username.trim().toLowerCase(),
-    nome: newUser.value.nome.trim(),
-    perfil: newUser.value.perfil,
-    ativo: true
-  });
-
-  closeAddModal();
-};
-
-const openEditModal = (user: UserRBAC) => {
-  editingUser.value = { ...user };
-  showEditUserModal.value = true;
-};
-
-const updateUserRole = () => {
-  if (!editingUser.value) return;
-
-  const index = usersList.value.findIndex(u => u.id === editingUser.value?.id);
-  if (index !== -1) {
-    usersList.value[index].perfil = editingUser.value.perfil;
+async function alterar(u: Usuario, mudanca: Partial<Pick<Usuario, 'perfil' | 'area' | 'ativo'>>) {
+  try {
+    await api.put(`/api/usuarios/${u.id}`, mudanca);
+    toast.success(`${u.nome} atualizado.`);
+  } catch (e: any) {
+    toast.error(e?.response?.data?.detail ?? 'Não foi possível salvar.');
   }
+  await carregar();
+}
 
-  closeEditModal();
-};
-
-const toggleUserStatus = (user: UserRBAC) => {
-  user.ativo = !user.ativo;
-};
-
-const removeUser = (userId: number) => {
-  usersList.value = usersList.value.filter(u => u.id !== userId);
-};
+onMounted(carregar);
 </script>

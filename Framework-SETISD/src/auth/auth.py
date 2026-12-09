@@ -48,6 +48,14 @@ class MockAuthProvider(AuthProviderInterface):
                 "groups": [admin_group, "Users"],
                 "email": "admin@mock.com"
             }
+        contas_de_teste = {"gestor": "Gestão da Central", "marcador": "Marcador da Central", "nefrologia": "Área de Nefrologia"}
+        if username in contas_de_teste and password == username:
+            return {
+                "username": username,
+                "displayName": [contas_de_teste[username]],
+                "groups": ["Users"],
+                "email": f"{username}@mock.com",
+            }
         else:
             print(f"Authentication failed for mock user: {username}")
             raise HTTPException(

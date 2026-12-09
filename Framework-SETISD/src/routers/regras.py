@@ -9,6 +9,7 @@ from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..auth.auth import auth_handler
+from ..auth.permissoes import area_permitida, exigir
 from ..controllers import fila_controller as fila
 from ..dependencies import get_solicitacao_provider
 from ..helpers.audit_helper import registrar_auditoria
@@ -108,6 +109,7 @@ def _json(valor: Optional[str]):
 
 @router.get("/regras")
 async def listar_regras(
+    _: dict = Depends(exigir("regras.ver")),
     provider: SolicitacaoProviderInterface = Depends(get_solicitacao_provider(STRATEGY)),
     db: AsyncSession = Depends(get_app_db_session),
 ):
@@ -167,7 +169,7 @@ def _municipios_com_pacientes(itens, tabela) -> list:
 async def atualizar_regra(
     corpo: AtualizarRegra,
     request: Request,
-    usuario: dict = Depends(auth_handler.decode_token),
+    usuario: dict = Depends(exigir("regras.editar")),
     db: AsyncSession = Depends(get_app_db_session),
 ):
     _validar_criterios(corpo.criterios)
@@ -194,7 +196,7 @@ async def atualizar_regra(
 async def criar_regra_exame(
     corpo: NovaRegraExame,
     request: Request,
-    usuario: dict = Depends(auth_handler.decode_token),
+    usuario: dict = Depends(exigir("regras.editar")),
     provider: SolicitacaoProviderInterface = Depends(get_solicitacao_provider(STRATEGY)),
     db: AsyncSession = Depends(get_app_db_session),
 ):
@@ -221,7 +223,7 @@ async def criar_regra_exame(
 async def remover_regra_exame(
     codigo_exame: str,
     request: Request,
-    usuario: dict = Depends(auth_handler.decode_token),
+    usuario: dict = Depends(exigir("regras.editar")),
     db: AsyncSession = Depends(get_app_db_session),
 ):
     chave = fila.chave_regra_exame(codigo_exame)
@@ -242,12 +244,14 @@ async def remover_regra_exame(
 async def incluir_prioritarios_em_lote(
     corpo: PrioritariosEmLote,
     request: Request,
-    usuario: dict = Depends(auth_handler.decode_token),
+    usuario: dict = Depends(exigir("prioridade.editar")),
     provider: SolicitacaoProviderInterface = Depends(get_solicitacao_provider(STRATEGY)),
     db: AsyncSession = Depends(get_app_db_session),
 ):
     if not corpo.area.strip() or not corpo.motivo.strip():
         raise HTTPException(status_code=400, detail="Área e motivo são obrigatórios.")
+    if not area_permitida(usuario, corpo.area):
+        raise HTTPException(status_code=403, detail="Você só pode incluir pacientes na lista da sua área.")
     validos, invalidos = fila.extrair_prontuarios(corpo.prontuarios)
     if not validos:
         raise HTTPException(status_code=400, detail="Nenhum prontuário válido na lista.")
@@ -293,11 +297,13 @@ async def incluir_prioritarios_em_lote(
 async def incluir_prioritario(
     corpo: NovoPrioritario,
     request: Request,
-    usuario: dict = Depends(auth_handler.decode_token),
+    usuario: dict = Depends(exigir("prioridade.editar")),
     db: AsyncSession = Depends(get_app_db_session),
 ):
     if not corpo.prontuario.strip() or not corpo.area.strip() or not corpo.motivo.strip():
         raise HTTPException(status_code=400, detail="Prontuário, área e motivo são obrigatórios.")
+    if not area_permitida(usuario, corpo.area):
+        raise HTTPException(status_code=403, detail="Você só pode incluir pacientes na lista da sua área.")
     novo = PacientePrioritario(
         prontuario=corpo.prontuario.strip(), area=corpo.area.strip(), motivo=corpo.motivo.strip(),
         unidade=corpo.unidade, validade=corpo.validade, criado_por=_usuario(usuario),
@@ -315,12 +321,14 @@ async def incluir_prioritario(
 async def remover_prioritario(
     prioritario_id: int,
     request: Request,
-    usuario: dict = Depends(auth_handler.decode_token),
+    usuario: dict = Depends(exigir("prioridade.editar")),
     db: AsyncSession = Depends(get_app_db_session),
 ):
     registro = await db.get(PacientePrioritario, prioritario_id)
     if registro is None or not registro.ativo:
         raise HTTPException(status_code=404, detail="Registro não encontrado")
+    if not area_permitida(usuario, registro.area):
+        raise HTTPException(status_code=403, detail="Você só pode remover pacientes da lista da sua área.")
     registro.ativo = False
     await db.commit()
     await registrar_auditoria(
@@ -335,7 +343,7 @@ async def remover_prioritario(
 async def atualizar_vagas(
     corpo: AtualizarVagas,
     request: Request,
-    usuario: dict = Depends(auth_handler.decode_token),
+    usuario: dict = Depends(exigir("vagas.editar")),
     db: AsyncSession = Depends(get_app_db_session),
 ):
     registro = (await db.execute(select(VagasExame).where(VagasExame.codigo_exame == corpo.codigo_exame))).scalar_one_or_none()
@@ -361,7 +369,7 @@ async def atualizar_vagas(
 async def atualizar_municipio(
     corpo: AtualizarMunicipio,
     request: Request,
-    usuario: dict = Depends(auth_handler.decode_token),
+    usuario: dict = Depends(exigir("regras.editar")),
     db: AsyncSession = Depends(get_app_db_session),
 ):
     nome = corpo.municipio.strip()
@@ -392,7 +400,7 @@ async def atualizar_municipio(
 async def atualizar_preparo(
     corpo: AtualizarPreparo,
     request: Request,
-    usuario: dict = Depends(auth_handler.decode_token),
+    usuario: dict = Depends(exigir("regras.editar")),
     db: AsyncSession = Depends(get_app_db_session),
 ):
     texto = corpo.texto.strip()
@@ -417,7 +425,11 @@ async def atualizar_preparo(
 
 
 @router.get("/regras/auditoria")
-async def listar_auditoria_de_regras(limite: int = 30, db: AsyncSession = Depends(get_app_db_session)):
+async def listar_auditoria_de_regras(
+    limite: int = 30,
+    _: dict = Depends(exigir("regras.ver")),
+    db: AsyncSession = Depends(get_app_db_session),
+):
     registros = (await db.execute(
         select(AuditLog).where(AuditLog.acao.in_(ACOES_DE_GOVERNANCA))
         .order_by(desc(AuditLog.created_at), desc(AuditLog.id)).limit(min(max(limite, 1), 200))
@@ -434,6 +446,7 @@ async def listar_auditoria_de_regras(limite: int = 30, db: AsyncSession = Depend
 
 @router.get("/painel")
 async def obter_painel(
+    _: dict = Depends(exigir("painel.ver")),
     de: Optional[date] = None,
     ate: Optional[date] = None,
     provider: SolicitacaoProviderInterface = Depends(get_solicitacao_provider(STRATEGY)),

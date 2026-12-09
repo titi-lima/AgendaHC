@@ -55,7 +55,7 @@
               </li>
               <li v-if="!dados.regras_exame.length" class="px-4 py-1 text-xs text-ink-muted">Nenhuma ainda.</li>
             </ul>
-            <form @submit.prevent="criarRegraExame" class="px-4 pt-2 pb-2 space-y-1.5">
+            <form v-if="podeEditar" @submit.prevent="criarRegraExame" class="px-4 pt-2 pb-2 space-y-1.5">
               <label class="block">
                 <span class="sr-only">Exame para criar regra própria</span>
                 <select v-model="novaRegraExame" class="block w-full rounded-md border border-campo bg-surface px-2 py-1.5 text-xs text-ink">
@@ -71,7 +71,8 @@
             </form>
           </div>
 
-          <form v-if="edicao" @submit.prevent="salvar" class="p-5 space-y-4">
+          <form v-if="edicao" @submit.prevent="salvar" class="p-5">
+           <fieldset :disabled="!podeEditar" class="space-y-4">
             <div class="flex flex-wrap items-baseline gap-x-3">
               <h3 class="text-sm font-extrabold text-ink">{{ edicao.unidade === '*' ? 'Regra padrão' : nomeDaRegra(edicao) }}</h3>
               <span class="text-xs text-ink-muted">
@@ -125,7 +126,7 @@
             </p>
 
             <div class="flex flex-wrap items-center gap-3">
-              <button type="submit" :disabled="salvando || !alterada" class="rounded-md bg-acao px-4 py-2 text-sm font-bold text-white hover:bg-acao-hover disabled:bg-paper-disabled disabled:text-ink-muted">
+              <button v-if="podeEditar" type="submit" :disabled="salvando || !alterada" class="rounded-md bg-acao px-4 py-2 text-sm font-bold text-white hover:bg-acao-hover disabled:bg-paper-disabled disabled:text-ink-muted">
                 {{ salvando ? 'Salvando…' : 'Salvar nova versão' }}
               </button>
               <button v-if="alterada" type="button" @click="desfazer" class="text-sm font-semibold text-ink-muted hover:text-ink">Desfazer</button>
@@ -145,6 +146,7 @@
                 <TrashIcon class="h-3.5 w-3.5" aria-hidden="true" /> Voltar a usar a regra da unidade
               </button>
             </div>
+           </fieldset>
           </form>
         </div>
       </section>
@@ -156,7 +158,7 @@
             <p class="text-xs text-ink-muted mt-0.5">Mantida pelas áreas solicitantes, com validade. Substitui as listas avulsas enviadas à Central.</p>
           </div>
           <button
-            v-if="!lote.aberto"
+            v-if="!lote.aberto && authStore.pode('prioridade.editar')"
             type="button"
             @click="abrirLote"
             class="inline-flex items-center gap-1.5 rounded-md ring-1 ring-campo bg-surface px-3 py-1.5 text-sm font-semibold text-ink hover:bg-surface-sunken"
@@ -176,7 +178,7 @@
           <div class="grid grid-cols-2 gap-3">
             <label class="block">
               <span class="text-xs font-bold text-ink">Área responsável</span>
-              <input v-model="lote.area" required list="areas-conhecidas" type="text" placeholder="Ex.: Nefrologia" class="mt-1 block w-full rounded-md border border-campo bg-surface px-2.5 py-1.5 text-sm text-ink" />
+              <input v-model="lote.area" :readonly="!!authStore.user?.area" required list="areas-conhecidas" type="text" placeholder="Ex.: Nefrologia" class="mt-1 block w-full rounded-md border border-campo bg-surface px-2.5 py-1.5 text-sm text-ink" />
               <datalist id="areas-conhecidas">
                 <option>Nefrologia</option>
                 <option>Oncologia</option>
@@ -250,7 +252,7 @@
                   <button type="button" @click="remover(p)" :disabled="removendo" class="rounded bg-separar-ink px-2 py-1 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60">Confirmar</button>
                   <button type="button" @click="confirmando = null" class="rounded px-2 py-1 text-xs font-semibold text-ink-muted hover:text-ink">Cancelar</button>
                 </span>
-                <button v-else type="button" @click="confirmando = p.id ?? null" :aria-label="`Remover ${p.nome ?? 'prontuário ' + p.prontuario} da lista de prioridade`" class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold text-ink-muted hover:bg-separar-bg hover:text-separar-ink">
+                <button v-else-if="podeRemover(p)" type="button" @click="confirmando = p.id ?? null" :aria-label="`Remover ${p.nome ?? 'prontuário ' + p.prontuario} da lista de prioridade`" class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold text-ink-muted hover:bg-separar-bg hover:text-separar-ink">
                   <TrashIcon class="h-3.5 w-3.5" aria-hidden="true" /> Remover
                 </button>
               </td>
@@ -267,7 +269,7 @@
               Aparece no detalhe do paciente e na mensagem para o WhatsApp. Texto de exemplo só entra na mensagem depois de revisado.
             </p>
           </div>
-          <label class="flex items-center gap-2 text-xs font-bold text-ink-muted">
+          <label v-if="podeEditar" class="flex items-center gap-2 text-xs font-bold text-ink-muted">
             Adicionar para
             <select v-model="novoPreparo" @change="editarPreparo(novoPreparo)" class="rounded-md border border-campo bg-surface px-2 py-1.5 text-xs text-ink">
               <option value="">escolha um exame…</option>
@@ -307,7 +309,7 @@
                 </template>
               </td>
               <td class="pl-2 pr-5 py-2.5 text-right">
-                <button v-if="editandoPreparo !== e.codigo" type="button" @click="editarPreparo(e.codigo)" class="text-xs font-bold text-acao underline underline-offset-2 hover:text-acao-hover">Editar</button>
+                <button v-if="editandoPreparo !== e.codigo && podeEditar" type="button" @click="editarPreparo(e.codigo)" class="text-xs font-bold text-acao underline underline-offset-2 hover:text-acao-hover">Editar</button>
               </td>
             </tr>
           </tbody>
@@ -339,6 +341,7 @@
                 <label class="inline-flex items-center gap-2 text-ink-muted">
                   <input
                     :value="m.antecedencia_dias"
+                    :disabled="!podeEditar"
                     @change="salvarMunicipio(m.municipio, ($event.target as HTMLInputElement).value)"
                     type="number"
                     min="0"
@@ -416,6 +419,8 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useToast } from 'vue-toastification';
 import { ChevronUpIcon, ChevronDownIcon, PlusIcon, TrashIcon, UserPlusIcon, XMarkIcon } from '@heroicons/vue/20/solid';
 import api from '../services/api';
+import { useAuthStore } from '../stores/auth';
+const authStore = useAuthStore();
 import AlertaCombinacao from '../components/AlertaCombinacao.vue';
 import {
   ROTULO_CRITERIO, dataCompleta, dataHora, exameCurto, hojeIso, nomeUnidade,
@@ -725,8 +730,17 @@ async function removerRegraExame() {
   }
 }
 
+const podeEditar = computed(() => authStore.pode('regras.editar'));
+
+function podeRemover(p: Prioridade) {
+  if (!authStore.pode('prioridade.editar')) return false;
+  const area = authStore.user?.area;
+  return !area || area.toLowerCase() === p.area.toLowerCase();
+}
+
 function abrirLote() {
   lote.aberto = true;
+  if (authStore.user?.area) lote.area = authStore.user.area;
   resultadoLote.value = null;
 }
 

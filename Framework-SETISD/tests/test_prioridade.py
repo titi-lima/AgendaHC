@@ -254,3 +254,59 @@ def test_painel_separa_agendados_e_filtra_periodo():
     periodo = montar_painel(itens, status, REGRAS, HOJE, agora=AGORA, de=date(2026, 10, 1), ate=date(2026, 10, 31))
     assert (periodo["totais"]["agendados"], periodo["totais"]["cancelados"], periodo["totais"]["pendentes"]) == (0, 1, 0)
     assert periodo["periodo"] == {"de": "2026-10-01", "ate": "2026-10-31"}
+
+
+def _entrar(client, usuario):
+    resposta = client.post("/api/login", data={"username": usuario, "password": usuario})
+    assert resposta.status_code == 200, resposta.text
+    return {"Authorization": f"Bearer {resposta.json()['access_token']}"}
+
+
+ROTAS_PROTEGIDAS = [
+    ("get", "/api/fila", None, "fila.ver"),
+    ("post", "/api/fila/tratamentos", {"codigo_solicitacao": "x", "codigo_exame": "y", "status": "EM_CONTATO"}, "fila.registrar"),
+    ("get", "/api/painel", None, "painel.ver"),
+    ("get", "/api/regras", None, "regras.ver"),
+    ("put", "/api/regras", {"unidade": "*", "criterios": ["ORDEM_CHEGADA"], "espera_limite_dias": 60}, "regras.editar"),
+    ("put", "/api/vagas", {"codigo_exame": "USAX", "vagas": None}, "vagas.editar"),
+    ("put", "/api/preparos", {"codigo_exame": "ZZZ", "texto": ""}, "regras.editar"),
+    ("post", "/api/regras/prioritarios", {"prontuario": "1", "area": "Oncologia", "motivo": "x"}, "prioridade.editar"),
+    ("get", "/api/usuarios", None, "usuarios.gerenciar"),
+]
+
+
+def test_matriz_de_perfis_bloqueia_o_que_o_perfil_nao_pode(client):
+    from src.auth.permissoes import PERFIS
+    contas = {"admin": "ADMINISTRADOR", "gestor": "GESTOR_CENTRAL", "marcador": "MARCADOR", "nefrologia": "AREA_SOLICITANTE"}
+    for conta, perfil in contas.items():
+        cabecalho = _entrar(client, conta)
+        for metodo, rota, corpo, permissao in ROTAS_PROTEGIDAS:
+            if permissao in PERFIS[perfil]["permissoes"]:
+                continue
+            resposta = getattr(client, metodo)(rota, headers=cabecalho, **({"json": corpo} if corpo else {}))
+            assert resposta.status_code == 403, (conta, rota, resposta.status_code)
+
+
+def test_area_solicitante_so_mexe_na_propria_lista(client):
+    cabecalho = _entrar(client, "nefrologia")
+    outra = client.post("/api/regras/prioritarios", headers=cabecalho, json={"prontuario": "123456", "area": "Oncologia", "motivo": "x"})
+    assert outra.status_code == 403
+    me = client.get("/api/users/me", headers=cabecalho).json()
+    assert me["perfil"] == "AREA_SOLICITANTE" and me["area"] == "Nefrologia"
+
+
+def test_marcador_registra_resultado(client):
+    cabecalho = _entrar(client, "marcador")
+    grupo = client.get("/api/fila", headers=cabecalho).json()["grupos"][0]
+    item = grupo["itens"][0]
+    corpo = {"codigo_solicitacao": item["codigo_solicitacao"], "codigo_exame": item["codigo_exame"], "status": "EM_CONTATO"}
+    assert client.post("/api/fila/tratamentos", headers=cabecalho, json=corpo).status_code == 201
+    assert client.post("/api/fila/tratamentos/desfazer", headers=cabecalho, json={"itens": [corpo]}).status_code == 200
+
+
+def test_admin_nao_tira_o_proprio_acesso(client):
+    cabecalho = _entrar(client, "admin")
+    usuarios = client.get("/api/usuarios", headers=cabecalho).json()["usuarios"]
+    admin = next(u for u in usuarios if u["username"] == "admin")
+    resposta = client.put(f"/api/usuarios/{admin['id']}", headers=cabecalho, json={"perfil": "MARCADOR"})
+    assert resposta.status_code == 400

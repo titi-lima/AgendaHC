@@ -5,6 +5,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from starlette.concurrency import run_in_threadpool
 
 from ..auth.auth import auth_handler, JWT_EXP_HOURS, REFRESH_TOKEN_EXP_DAYS
+from ..auth.permissoes import buscar_acesso
 from ..resources.database import get_app_db_session
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -26,6 +27,8 @@ async def login(
         raise e
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An unexpected error occurred: {e}")
+
+    await buscar_acesso(db, {**user, "sub": user.get("username")})
 
     access_token_expires = timedelta(minutes=15) if remember_me else timedelta(hours=JWT_EXP_HOURS)
     access_token = auth_handler.create_access_token(
@@ -104,8 +107,11 @@ async def logout(response: Response, request: Request, db: AsyncSession = Depend
     return {"message": "Logged out successfully"}
 
 @router.get("/users/me")
-async def read_users_me(current_user: dict = Depends(auth_handler.decode_token)):
+async def read_users_me(
+    current_user: dict = Depends(auth_handler.decode_token),
+    db: AsyncSession = Depends(get_app_db_session),
+):
     """
     Returns the current user's information.
     """
-    return current_user
+    return {**current_user, **(await buscar_acesso(db, current_user))}

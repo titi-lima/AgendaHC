@@ -38,7 +38,7 @@
           <router-link
             v-for="item in navegacao"
             :key="item.to"
-            v-show="!item.auth || authStore.isAuthenticated"
+            v-show="authStore.pode(item.permissao)"
             :to="item.to"
             :title="isCollapsed ? item.rotulo : ''"
             :class="[isCollapsed ? 'justify-center px-2' : 'px-3']"
@@ -104,10 +104,10 @@ const route = useRoute();
 const authStore = useAuthStore();
 
 const navegacao = [
-  { to: '/fila', rotulo: 'Fila de marcação', icone: QueueListIcon, auth: true },
-  { to: '/painel', rotulo: 'Painel da gestão', icone: ChartBarIcon, auth: true },
-  { to: '/regras', rotulo: 'Regras de prioridade', icone: AdjustmentsHorizontalIcon, auth: true },
-  { to: '/configuracoes', rotulo: 'Configurações', icone: Cog6ToothIcon, auth: true },
+  { to: '/fila', rotulo: 'Fila de marcação', icone: QueueListIcon, permissao: 'fila.ver' },
+  { to: '/painel', rotulo: 'Painel da gestão', icone: ChartBarIcon, permissao: 'painel.ver' },
+  { to: '/regras', rotulo: 'Regras de prioridade', icone: AdjustmentsHorizontalIcon, permissao: 'regras.ver' },
+  { to: '/configuracoes', rotulo: 'Usuários e perfis', icone: Cog6ToothIcon, permissao: 'usuarios.gerenciar' },
 ];
 
 const toggleSidebar = () => {

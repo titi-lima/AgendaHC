@@ -11,6 +11,8 @@ load_dotenv()
 
 from .resources.database import DatabaseManager, Base
 from .models import agenda as _modelos_agenda
+from .models import usuario as _modelos_usuario
+from .auth.permissoes import semear_usuarios
 from .controllers.fila_controller import semear_dados_exemplo
 from .providers.implementations.solicitacao_csv_provider import SolicitacaoCsvProvider
 
@@ -37,6 +39,8 @@ async def lifespan(app: FastAPI):
     async with app.state.app_db.engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     print("App SQLite tables checked/created.")
+    async for session in app.state.app_db.get_session():
+        await semear_usuarios(session)
 
     csv_solicitacoes = os.getenv("SOLICITACAO_CSV_PATH", "data/solicitacoes_sinteticas.csv")
     if os.path.exists(csv_solicitacoes):
@@ -119,13 +123,14 @@ if os.path.exists(assets_dir):
 if os.path.exists(static_dir):
     app.mount("/static", StaticFiles(directory=static_dir), name="static")
 # Roteadores da API
-from .routers import paciente, auth, admin, health, fila, regras
+from .routers import paciente, auth, admin, health, fila, regras, usuarios
 app.include_router(health.router)
 app.include_router(fila.router)
 app.include_router(regras.router)
 app.include_router(paciente.router)
 app.include_router(auth.router)
 app.include_router(admin.router)
+app.include_router(usuarios.router)
 
 @app.get("/{full_path:path}")
 async def serve_frontend(full_path: str):

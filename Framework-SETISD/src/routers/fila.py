@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..auth.auth import auth_handler
+from ..auth.permissoes import exigir
 from ..controllers import fila_controller as fila
 from ..dependencies import get_solicitacao_provider
 from ..helpers.audit_helper import registrar_auditoria
@@ -65,6 +66,7 @@ def _contem(grupo, termo: str) -> bool:
 
 @router.get("")
 async def obter_fila(
+    _: dict = Depends(exigir("fila.ver")),
     unidade: Optional[str] = None,
     exame: Optional[str] = None,
     aba: Optional[str] = None,
@@ -106,6 +108,7 @@ async def obter_fila(
 @router.get("/pacientes/{chave}")
 async def obter_paciente(
     chave: str,
+    _: dict = Depends(exigir("fila.ver")),
     provider: SolicitacaoProviderInterface = Depends(get_solicitacao_provider(STRATEGY)),
     db: AsyncSession = Depends(get_app_db_session),
 ):
@@ -182,7 +185,7 @@ def _novo_tratamento(item, status_novo, usuario, data_agendada=None, observacao=
 async def registrar_tratamento(
     corpo: NovoTratamento,
     request: Request,
-    usuario: dict = Depends(auth_handler.decode_token),
+    usuario: dict = Depends(exigir("fila.registrar")),
     provider: SolicitacaoProviderInterface = Depends(get_solicitacao_provider(STRATEGY)),
     db: AsyncSession = Depends(get_app_db_session),
 ):
@@ -215,7 +218,7 @@ async def registrar_tratamento(
 async def registrar_tratamento_em_lote(
     corpo: TratamentoEmLote,
     request: Request,
-    usuario: dict = Depends(auth_handler.decode_token),
+    usuario: dict = Depends(exigir("fila.registrar")),
     provider: SolicitacaoProviderInterface = Depends(get_solicitacao_provider(STRATEGY)),
     db: AsyncSession = Depends(get_app_db_session),
 ):
@@ -250,7 +253,7 @@ async def registrar_tratamento_em_lote(
 async def desfazer_tratamento(
     corpo: Desfazer,
     request: Request,
-    usuario: dict = Depends(auth_handler.decode_token),
+    usuario: dict = Depends(exigir("fila.registrar")),
     provider: SolicitacaoProviderInterface = Depends(get_solicitacao_provider(STRATEGY)),
     db: AsyncSession = Depends(get_app_db_session),
 ):

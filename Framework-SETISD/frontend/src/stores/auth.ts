@@ -5,6 +5,11 @@ import api from '../services/api';
 interface User {
   username: string;
   groups: string[];
+  nome?: string;
+  perfil?: string;
+  perfil_rotulo?: string;
+  area?: string | null;
+  permissoes?: string[];
   displayName?: string[];
   email?: string[];
   givenName?: string[];
@@ -19,10 +24,17 @@ export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null);
 
   const isAuthenticated = computed(() => !!accessToken.value);
-  const isAdmin = computed(() => {
-    const ADMIN_GROUP = "GLO-SEC-HCPE-SETISD"; 
-    return user.value?.groups?.includes(ADMIN_GROUP) || false;
-  });
+  const isAdmin = computed(() => pode('usuarios.gerenciar'));
+
+  function pode(permissao: string) {
+    return user.value?.permissoes?.includes(permissao) ?? false;
+  }
+
+  function rotaInicial() {
+    if (pode('fila.ver')) return '/fila';
+    if (pode('painel.ver')) return '/painel';
+    return '/regras';
+  }
 
   function setToken(token: string) {
     accessToken.value = token;
@@ -105,6 +117,8 @@ export const useAuthStore = defineStore('auth', () => {
     user, 
     isAuthenticated, 
     isAdmin, 
+    pode,
+    rotaInicial,
     login, 
     logout,
     setToken,
