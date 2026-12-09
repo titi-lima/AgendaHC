@@ -1,0 +1,10 @@
+{
+  "name": "Laudo",
+  "headFontFace": "IBM Plex Sans",
+  "bodyFontFace": "IBM Plex Sans",
+  "colors": {
+    "dk1": "14181C", "lt1": "FFFFFF", "dk2": "12222E", "lt2": "EEF1F3",
+    "accent1": "1E56A0", "accent2": "0F5959", "accent3": "7A4500", "accent4": "A33811",
+    "accent5": "5A82AB", "accent6": "D98A2B", "hlink": "1E56A0", "folHlink": "56616B"
+  }
+}

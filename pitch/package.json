@@ -1,0 +1,11 @@
+{
+  "name": "agendahc-pitch",
+  "private": true,
+  "description": "Gera o deck da apresentação final do AgendaHC",
+  "scripts": {
+    "deck": "node gerar_deck.js"
+  },
+  "dependencies": {
+    "pptxgenjs": "^4.0.1"
+  }
+}
