@@ -408,7 +408,7 @@ function imagem(s, arquivo, x, y, w, h, alt) {
 {
   const s = novo('Demonstração', 'ESCURO');
   s.addText('Agora o sistema em uso', { x: 0.9, y: 2.6, w: 11.5, h: 1.0, fontSize: 48, bold: true, color: COR.branco, margin: 0, isTextBox: true });
-  s.addText('Vídeo de 3min24s. Dados sintéticos com a forma do extrato do AGHU.', { x: 0.9, y: 3.7, w: 11.5, h: 0.5, fontSize: 20, color: COR.faixa30, margin: 0, isTextBox: true });
+  s.addText('Vídeo de 3min11s. Dados sintéticos com a forma do extrato do AGHU.', { x: 0.9, y: 3.7, w: 11.5, h: 0.5, fontSize: 20, color: COR.faixa30, margin: 0, isTextBox: true });
   s.addNotes(
     '[~10 s] Agora vocês vão ver o sistema em uso, do login ao painel da gestão, seguindo o fluxo que acabamos de mostrar. ' +
       '(Roda o vídeo; a fala dele está em pitch/demo/roteiro-video.md. Se o vídeo ficar para o fim da apresentação, mova este slide para depois dos próximos passos.)'

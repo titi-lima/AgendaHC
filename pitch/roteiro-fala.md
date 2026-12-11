@@ -1,6 +1,6 @@
 # Roteiro de fala: apresentação final do AgendaHC
 
-Fala de cerca de 9min40s, sem contar o vídeo da demonstração (3min24s, com roteiro próprio em `demo/roteiro-video.md`). O mesmo texto está nas notas do apresentador de cada slide em `AgendaHC-pitch.pptx`.
+Fala de cerca de 9min40s, sem contar o vídeo da demonstração (3min11s, com roteiro próprio em `demo/roteiro-video.md`). O mesmo texto está nas notas do apresentador de cada slide em `AgendaHC-pitch.pptx`.
 
 | Slide | Título | Começa em | Duração |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Fala de cerca de 9min40s, sem contar o vídeo da demonstração (3min24s, com ro
 | 13 | O que falta para usar na Central | 8:35 | 55 s |
 | 14 | Obrigado | 9:30 | 10 s |
 
-Os tempos de início não contam o vídeo: se ele rodar no slide 9, some 3min24s a partir do slide 10.
+Os tempos de início não contam o vídeo: se ele rodar no slide 9, some 3min11s a partir do slide 10.
 
 ## Se os 10 minutos incluírem o vídeo
 
@@ -31,7 +31,7 @@ Corte na fala, nesta ordem, até caber:
 4. Slides 11 e 12: o vídeo já mostra o painel; fique com a citação do slide 11 e os números do 12 (cerca de 40 s).
 5. Slide 6: o vídeo mostra a fila; diga só que ela é lida do AGHU e que cada linha é um paciente (cerca de 30 s).
 
-Com os cinco cortes, a fala cai para cerca de 6min55s, e com o vídeo a apresentação fica em cerca de 10min20s.
+Com os cinco cortes, a fala cai para cerca de 6min55s, e com o vídeo a apresentação fica em cerca de 10min05s.
 
 ## 1. Capa
 

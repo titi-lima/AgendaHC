@@ -56,6 +56,17 @@ function sobreposicao({ estilo, seta }) {
     }
     sessionStorage.setItem('demo-pos', JSON.stringify([e.clientX, e.clientY]));
   }, true);
+  document.addEventListener('scroll', (e) => {
+    const raiz = document.scrollingElement;
+    const el = e.target === document ? raiz : e.target;
+    if (!el || el === raiz) {
+      if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+      return;
+    }
+    const cs = getComputedStyle(el);
+    if (!/(auto|scroll)/.test(cs.overflowY) && el.scrollTop) el.scrollTop = 0;
+    if (!/(auto|scroll)/.test(cs.overflowX) && el.scrollLeft) el.scrollLeft = 0;
+  }, true);
   document.addEventListener('mousedown', (e) => {
     const o = document.createElement('div');
     o.className = 'demo-clique';
@@ -336,7 +347,7 @@ async function rolarDetalheAte(texto) {
   await pausa(800);
   await foto('fila');
 
-  await legenda(2, 'Uma linha por paciente, com todos os exames pendentes');
+  await legenda(2, 'Uma linha por paciente');
   await ir(page.getByText('pacientes (', { exact: false }).first(), { ms: 900 });
   await pausa(1800);
   await ir(page.getByText('Espera > 60 dias').first(), { ms: 700 });
@@ -414,7 +425,7 @@ async function rolarDetalheAte(texto) {
   await pausa(3800);
   await foto('em-contato');
 
-  await legenda(7, 'Agendado no AGHU, com o preparo na mensagem');
+  await legenda(7, 'Agendamento com o preparo na mensagem');
   await clicar(page.getByRole('tab', { name: /A chamar/ }), { depois: 1200 });
   await estavel();
   await page.waitForLoadState('networkidle');
@@ -430,7 +441,7 @@ async function rolarDetalheAte(texto) {
   await clicar(detalhe().getByRole('button', { name: 'Registrar', exact: true }), { depois: 2600 });
   await foto('agendado');
 
-  await legenda(8, 'Lista de prioridade: a fila se reordena na hora');
+  await legenda(8, 'Lista de prioridade reordena a fila');
   await clicar(page.locator('nav[aria-label="Unidades"]').getByRole('button', { name: /Medicina Nuclear/ }), { depois: 1400 }).catch(async () => {
     await clicar(page.getByLabel('Unidade', { exact: true }));
   });
@@ -459,11 +470,11 @@ async function rolarDetalheAte(texto) {
   await pausa(1200);
   await ir(page.getByText('Subiu de').first(), { dx: 0.3, ms: 800 });
   await pausa(1500);
-  await ir(page.locator('tbody tr').filter({ hasText: 'subiu' }).first().locator('td').first(), { ms: 800 }).catch(() => {});
+  await ir(linhas().nth(0).locator('td').first(), { ms: 800, rolar: false });
   await pausa(3000);
   await foto('reordenada');
 
-  await legenda(9, 'Regras da Central, ajustadas sem programar');
+  await legenda(9, 'Regras ajustadas pela Central');
   await clicar(page.getByRole('link', { name: /Regras de prioridade/ }), { depois: 1500 });
   await page.waitForSelector('text=Ordem dos critérios por unidade');
   await ir(page.locator('#sec-criterios ol li').nth(0), { dx: 0.3, ms: 900 });
@@ -522,7 +533,7 @@ async function rolarDetalheAte(texto) {
   ]);
   if (download) await download.cancel().catch(() => {});
 
-  await legenda(11, 'Perfil Marcador: regras só para leitura');
+  await legenda(11, 'Marcador só lê as regras');
   await clicar(page.locator('header button').filter({ hasText: /Gest/ }).first(), { depois: 700 }).catch(async () => {
     await clicar(page.locator('button[aria-haspopup], header button').last(), { depois: 700 });
   });

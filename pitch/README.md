@@ -5,7 +5,7 @@
 | `AgendaHC-pitch.pptx` | Deck editável, 14 slides, com o roteiro nas notas do apresentador. Importa no Google Slides. |
 | `AgendaHC-pitch.pdf` | O mesmo deck em PDF. |
 | `roteiro-fala.md` | Roteiro de fala cronometrado (cerca de 9min40s, sem o vídeo), com uma versão curta. |
-| `demo/agendahc-demo.mp4` | Vídeo da demonstração: 1920×1080, 30 fps, 3min24s, sem áudio. |
+| `demo/agendahc-demo.mp4` | Vídeo da demonstração: 1920×1080, 30 fps, 3min11s, sem áudio. |
 | `demo/roteiro-video.md` | Fala para ler ao vivo sobre o vídeo, com os tempos de cada trecho. |
 | `imagens/` | Telas do protótipo usadas nos slides, todas com dados sintéticos. |
 | `fontes/` | IBM Plex Sans e IBM Plex Mono (licença OFL em `fontes/OFL.txt`). |

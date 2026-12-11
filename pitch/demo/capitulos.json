@@ -1,5 +1,5 @@
 {
-  "duracao": 204.4,
+  "duracao": 191.2,
   "agendado": "MARCIA 9E2FE8 D8164",
   "capitulos": [
     {
@@ -8,57 +8,57 @@
       "texto": "Entrada com o usuário de rede"
     },
     {
-      "t": 8,
+      "t": 8.1,
       "numero": 2,
-      "texto": "Uma linha por paciente, com todos os exames pendentes"
+      "texto": "Uma linha por paciente"
     },
     {
-      "t": 19,
+      "t": 19.5,
       "numero": 3,
       "texto": "Busca pelo número da solicitação"
     },
     {
-      "t": 27.4,
+      "t": 28.4,
       "numero": 4,
       "texto": "Fila por exame e vagas abertas"
     },
     {
-      "t": 47.7,
+      "t": 49.8,
       "numero": 5,
       "texto": "Contato com o paciente e mensagem pronta"
     },
     {
-      "t": 67.6,
+      "t": 70.3,
       "numero": 6,
       "texto": "Prazo de 24 horas para a resposta"
     },
     {
-      "t": 76.7,
+      "t": 79.8,
       "numero": 7,
-      "texto": "Agendado no AGHU, com o preparo na mensagem"
+      "texto": "Agendamento com o preparo na mensagem"
     },
     {
-      "t": 93,
+      "t": 96.4,
       "numero": 8,
-      "texto": "Lista de prioridade: a fila se reordena na hora"
+      "texto": "Lista de prioridade reordena a fila"
     },
     {
-      "t": 131.7,
+      "t": 116.7,
       "numero": 9,
-      "texto": "Regras da Central, ajustadas sem programar"
+      "texto": "Regras ajustadas pela Central"
     },
     {
-      "t": 169.3,
+      "t": 155.6,
       "numero": 10,
       "texto": "Painel da gestão"
     },
     {
-      "t": 187.3,
+      "t": 173.8,
       "numero": 11,
-      "texto": "Perfil Marcador: regras só para leitura"
+      "texto": "Marcador só lê as regras"
     },
     {
-      "t": 202.8,
+      "t": 189.6,
       "numero": 0,
       "texto": ""
     }

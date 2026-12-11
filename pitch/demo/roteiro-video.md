@@ -1,22 +1,22 @@
 # Roteiro do vídeo de demonstração
 
-Arquivo: `agendahc-demo.mp4` (1920×1080, 30 fps, sem áudio, 3min24s). O apresentador lê o texto abaixo ao vivo, por cima do vídeo. Cada capítulo aparece numerado na legenda da tela; a coluna "Início" é o instante em que a legenda muda. O texto de cada trecho cabe no tempo dele com folga, num ritmo calmo (cerca de 2 palavras por segundo).
+Arquivo: `agendahc-demo.mp4` (1920×1080, 30 fps, sem áudio, 3min11s). O apresentador lê o texto abaixo ao vivo, por cima do vídeo. Cada capítulo aparece numerado na legenda da tela; a coluna "Início" é o instante em que a legenda muda. O texto de cada trecho cabe no tempo dele com folga, num ritmo calmo (cerca de 2 palavras por segundo).
 
 Tudo o que aparece é sintético: nomes, prontuários e números de solicitação são fictícios, com a mesma estrutura do extrato enviado pela TI do HC.
 
 | Início | Legenda na tela | Duração |
 | :--- | :--- | ---: |
 | 00:00 | 01 Entrada com o usuário de rede | 8 s |
-| 00:08 | 02 Uma linha por paciente, com todos os exames pendentes | 11 s |
-| 00:19 | 03 Busca pelo número da solicitação | 8 s |
-| 00:27 | 04 Fila por exame e vagas abertas | 20 s |
-| 00:48 | 05 Contato com o paciente e mensagem pronta | 20 s |
-| 01:08 | 06 Prazo de 24 horas para a resposta | 9 s |
-| 01:17 | 07 Agendado no AGHU, com o preparo na mensagem | 16 s |
-| 01:33 | 08 Lista de prioridade: a fila se reordena na hora | 39 s |
-| 02:12 | 09 Regras da Central, ajustadas sem programar | 38 s |
-| 02:49 | 10 Painel da gestão | 18 s |
-| 03:07 | 11 Perfil Marcador: regras só para leitura | 17 s |
+| 00:08 | 02 Uma linha por paciente | 11 s |
+| 00:19 | 03 Busca pelo número da solicitação | 9 s |
+| 00:28 | 04 Fila por exame e vagas abertas | 21 s |
+| 00:50 | 05 Contato com o paciente e mensagem pronta | 20 s |
+| 01:10 | 06 Prazo de 24 horas para a resposta | 10 s |
+| 01:20 | 07 Agendamento com o preparo na mensagem | 17 s |
+| 01:36 | 08 Lista de prioridade reordena a fila | 20 s |
+| 01:57 | 09 Regras ajustadas pela Central | 39 s |
+| 02:36 | 10 Painel da gestão | 18 s |
+| 02:54 | 11 Marcador só lê as regras | 16 s |
 
 ## Fala
 
@@ -26,21 +26,21 @@ Tudo o que aparece é sintético: nomes, prontuários e números de solicitaçã
 
 **00:19 Busca.** O paciente chega com o número do ticket. A busca acha o pedido direto, sem passar pelo AGHU.
 
-**00:27 Vagas abertas.** Abriram cinco vagas de USG axila. Filtramos o exame, informamos cinco, e a linha de corte mostra quem chamar agora: uma vaga por paciente. Com zero vagas, a tela avisa que a agenda está fechada, mas a fila continua visível.
+**00:28 Vagas abertas.** Abriram cinco vagas de USG axila. Filtramos o exame, informamos cinco, e a linha de corte mostra quem chamar agora: uma vaga por paciente. Com zero vagas, a tela avisa que a agenda está fechada, mas a fila continua visível.
 
-**00:48 Contato.** Abrimos o primeiro da fila e registramos "Em contato", com a data oferecida. A mensagem para o WhatsApp sai pronta, com exame, data e horário. Se o registro foi engano, "Desfazer" devolve o paciente à posição dele.
+**00:50 Contato.** Abrimos o primeiro da fila e registramos "Em contato", com a data oferecida. A mensagem para o WhatsApp sai pronta, com exame, data e horário. Se o registro foi engano, "Desfazer" devolve o paciente à posição dele.
 
-**01:08 Prazo de 24 horas.** Esta aba substitui o bloco de notas. Passadas 24 horas sem resposta, a linha fica vermelha e avisa para oferecer a vaga ao próximo.
+**01:10 Prazo de 24 horas.** Esta aba substitui o bloco de notas. Passadas 24 horas sem resposta, a linha fica vermelha e avisa para oferecer a vaga ao próximo.
 
-**01:17 Agendado.** Com a confirmação do paciente, a marcação continua sendo feita no AGHU. Aqui só registramos "Agendado" e a data. A mensagem já traz o lugar do preparo, que espera os protocolos oficiais da UDI.
+**01:20 Agendado.** Com a confirmação do paciente, a marcação continua sendo feita no AGHU. Aqui só registramos "Agendado" e a data. A mensagem já traz o lugar do preparo, que espera os protocolos oficiais da UDI.
 
-**01:33 Lista de prioridade.** A nefrologia pede prioridade para um paciente em hemodiálise. Incluímos com área, motivo e validade, e a fila se reordena na frente do marcador: ele sobe da 17ª para a 1ª posição, com o motivo à vista. É a lista que hoje chega avulsa, por mensagem.
+**01:36 Lista de prioridade.** A nefrologia pede prioridade para um paciente em hemodiálise. Incluímos com área, motivo e validade, e a fila se reordena na frente do marcador: ele sobe da 17ª para a 1ª posição, com o motivo à vista.
 
-**02:12 Regras.** As regras são da Central, não do código. Um critério liga e desliga com um clique, como "município distante". Um exame pode ter regra própria. A área cola a lista de prontuários de uma vez, com validade. A antecedência por município fica nesta tabela, e toda alteração entra no histórico, com quem fez e quando.
+**01:57 Regras.** As regras são da Central, não do código. Um critério liga e desliga com um clique, como "município distante". Um exame pode ter regra própria. A área cola a lista de prontuários de uma vez, com validade. A antecedência por município fica nesta tabela, e toda alteração entra no histórico, com quem fez e quando.
 
-**02:49 Painel.** O painel responde às perguntas da gestão: quantos pedidos estão pendentes, quanto tempo esperam e quantos já foram agendados. Dá para filtrar os últimos 30 ou 60 dias e exportar o resumo em CSV.
+**02:36 Painel.** O painel responde às perguntas da gestão: quantos pedidos estão pendentes, quanto tempo esperam e quantos já foram agendados. Dá para filtrar os últimos 30 ou 60 dias e exportar o resumo em CSV.
 
-**03:07 Perfis.** Cada perfil faz só o que lhe cabe. O marcador consulta as regras, mas não consegue alterá-las; isso fica com a gestão da Central.
+**02:54 Perfis.** Cada perfil faz só o que lhe cabe. O marcador consulta as regras, mas não consegue alterá-las; isso fica com a gestão da Central.
 
 ## Como regravar
 
